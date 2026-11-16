@@ -94,7 +94,7 @@ apply:
   mode: review                    # review: you press the button that sends it; auto: Shortlist presses it
   answers_path: answers.yaml
   model: ""                       # agent model; empty: same as scoring.model
-  max_calls_per_job: 30           # agent calls per form before it gives up
+  max_calls_per_job: 60           # agent calls per form before it gives up (a Workday form takes 40 or more)
   profile_dir: ~/.shortlist/browser   # the browser's own profile, so site sign-ins are kept
 
 # Notify about jobs scoring at least this (0-100): 85+ apply now, 70-84 strong fit, 40-69 partial fit.
