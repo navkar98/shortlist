@@ -6,5 +6,5 @@ playwright==1.64.1  # optional: renders JavaScript-only pages; also run `python 
 pydantic==2.14.1
 PyYAML==6.0.3
 python-dotenv==1.2.4
-python-multipart==0.0.32
+python-multipart==0.0.34
 uvicorn==0.54.0
