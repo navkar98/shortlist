@@ -120,6 +120,9 @@ def _check_companies(companies: list[str]) -> list[str]:
     bad = [c for c in companies if c.startswith("bamboohr:") and not re.fullmatch(r"[a-z0-9-]+", c[9:])]
     if bad:  # the slug is the board's host name, <slug>.bamboohr.com
         raise ValueError(f"BambooHR entries look like 'bamboohr:<company>' from <company>.bamboohr.com, got {bad}")
+    bad = [c for c in companies if c.startswith("ajo:") and c != "ajo:all"]
+    if bad:  # AcademicJobsOnline has one feed, of every recent ad
+        raise ValueError(f"the AcademicJobsOnline entry is 'ajo:all', got {bad}")
     return list(dict.fromkeys(companies))
 
 

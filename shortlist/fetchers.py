@@ -6,6 +6,7 @@ import hashlib
 import html
 import logging
 import re
+import xml.etree.ElementTree as ET
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
@@ -116,7 +117,8 @@ def parse_workable(data: dict, slug: str) -> list[Job]:
 
 
 def parse_amazon(data: dict, slug: str) -> list[Job]:
-    """Amazon search results. Every query maps to the slug "amazon", so a job found by two queries is stored once."""
+    """Amazon search results. Every query maps to the slug "amazon", so a job found by two queries is stored once
+    (SHARED_SLUG)."""
     jobs = []
     for j in data["jobs"]:
         text = "\n\n".join([j.get("description") or "", "Basic qualifications:<br/>" + (j.get("basic_qualifications") or ""),
@@ -148,6 +150,97 @@ def parse_bamboohr(data: dict, slug: str) -> list[Job]:
         place = ", ".join(p for p in (loc.get("city"), loc.get("state") or loc.get("province"), loc.get("country")) if p)
         url = f"https://{slug}.bamboohr.com/careers/{j['id']}"
         jobs.append(_job("bamboohr", slug, j["id"], slug, j["jobOpeningName"], [place], "", url, "", detail_url=url))
+    return jobs
+
+
+# Country codes as academic job feeds give them (AcademicJobsOnline's ads:Country; "Singapore (SG)" at the end of a
+# Madgex place), spelled out so location filters that name countries ("united kingdom", "switzerland") match them.
+COUNTRY_NAMES = {
+    "US": "United States", "CA": "Canada", "GB": "United Kingdom", "IE": "Ireland", "AU": "Australia",
+    "NZ": "New Zealand", "SG": "Singapore", "JP": "Japan", "KR": "South Korea", "IN": "India", "CN": "China",
+    "HK": "Hong Kong", "TW": "Taiwan", "MO": "Macau", "DE": "Germany", "FR": "France", "NL": "Netherlands",
+    "BE": "Belgium", "LU": "Luxembourg", "CH": "Switzerland", "AT": "Austria", "IT": "Italy", "ES": "Spain",
+    "PT": "Portugal", "DK": "Denmark", "SE": "Sweden", "NO": "Norway", "FI": "Finland", "IS": "Iceland",
+    "PL": "Poland", "CZ": "Czech Republic", "SK": "Slovakia", "HU": "Hungary", "RO": "Romania", "BG": "Bulgaria",
+    "GR": "Greece", "CY": "Cyprus", "MT": "Malta", "EE": "Estonia", "LV": "Latvia", "LT": "Lithuania",
+    "SI": "Slovenia", "HR": "Croatia", "RS": "Serbia", "UA": "Ukraine", "RU": "Russia", "TR": "Turkey",
+    "IL": "Israel", "AE": "United Arab Emirates", "QA": "Qatar", "SA": "Saudi Arabia", "EG": "Egypt",
+    "ZA": "South Africa", "BR": "Brazil", "MX": "Mexico", "AR": "Argentina", "CL": "Chile", "CO": "Colombia",
+    "VN": "Vietnam", "TH": "Thailand", "MY": "Malaysia", "ID": "Indonesia", "PH": "Philippines", "PK": "Pakistan",
+    "BD": "Bangladesh", "LK": "Sri Lanka",
+}
+
+
+def _place(*parts: str) -> str:
+    """Non-empty parts, each once: AJO can name the country as the state ("Kyiv, Ukraine, UA")."""
+    return ", ".join(dict.fromkeys(p.strip() for p in parts if p and p.strip()))
+
+
+def _feed_items(text: str) -> list[dict[str, str]]:
+    """The items of an RSS 2.0 or RSS 1.0 (RDF) feed, each as {child element name without namespace: text}."""
+    return [{child.tag.rsplit("}", 1)[-1]: (child.text or "").strip() for child in item}
+            for item in ET.fromstring(text).iter() if item.tag.rsplit("}", 1)[-1] == "item"]
+
+
+# UTF-8 bytes read one character each: "Ã³" for "ó". 10 of 257 AcademicJobsOnline ads (2026-12-04) write characters
+# that way, one reference per byte ("Ram&#xC3;&#xB3;n", "Universit&#xC3;&#xA4;t"), in titles, universities, and texts.
+_UTF8_AS_LATIN1 = re.compile("[\xc2-\xdf][\x80-\xbf]|[\xe0-\xef][\x80-\xbf]{2}|[\xf0-\xf4][\x80-\xbf]{3}")
+
+
+def _ajo_text(s: str) -> str:
+    """A field of an AcademicJobsOnline ad with byte-per-character runs decoded back ("Ramón"), and without the
+    zero-width spaces one title was wrapped in."""
+    def decode(m: re.Match) -> str:
+        try:
+            return m.group().encode("latin-1").decode("utf-8")
+        except UnicodeDecodeError:  # not a UTF-8 sequence after all (overlong or a surrogate): left as it is
+            return m.group()
+    return _UTF8_AS_LATIN1.sub(decode, s).replace("​", "")
+
+
+def parse_ajo(text: str) -> list[Job]:
+    """AcademicJobsOnline's RSS feed (RSS 1.0): every ad of about the last four weeks (257 on 2026-12-04), with the
+    university, department, and place in their own fields (ads:Univ, ads:Dept, ads:City, ads:State, ads:Country) and
+    the ad's full text. Every job gets the slug "ajo"."""
+    jobs = []
+    for item in _feed_items(text):
+        item = {key: _ajo_text(value) for key, value in item.items()}
+        if not item.get("ID") or not item.get("title"):
+            continue
+        notes = "\n".join(f"{label}: {item[key]}" for key, label in
+                          (("Dept", "Department"), ("Disciplines", "Disciplines"), ("Deadline", "Deadline"))
+                          if item.get(key))
+        country = item.get("Country", "")
+        place = _place(item.get("City", ""), item.get("State", ""), COUNTRY_NAMES.get(country, country))
+        # The feed's links escape "&" twice ("Psych&amp;Neuro"); /ajo/jobs/<ID> opens the same ad (checked on 33600).
+        jobs.append(_job("ajo", "ajo", item["ID"], item.get("Univ") or "AcademicJobsOnline", item["title"], [place], "",
+                         f"https://academicjobsonline.org/ajo/jobs/{item['ID']}",
+                         html_to_text(f"{notes}\n\n{item.get('description', '')}")))
+    return jobs
+
+
+def _madgex_place(line: str) -> str:
+    """A Madgex place line as the employer typed it, with its country code spelled out ("Canton of Zürich (CH)"). Some
+    lines have no code ("Oxford, Oxfordshire"); one ran on after it ("Taipei (TW)-a vibrant city ..."): cut there."""
+    m = re.search(r"\s*\(([A-Z]{2})\)", line)
+    if m and (m.end() == len(line) or m.group(1) in COUNTRY_NAMES):
+        line = f"{line[:m.start()]}, {COUNTRY_NAMES.get(m.group(1), m.group(1))}"
+    return _place(*line.split(","))
+
+
+def parse_madgex(text: str, site: str) -> list[Job]:
+    """A Madgex job site's RSS search (the Chronicle of Higher Education's and Science Careers' job sites): the newest
+    20 matches, titled "<employer>: <title>", each with a short summary whose last line is the place. The full ad is on
+    the job's page, fetched for new jobs that pass the filters. Every job of a site gets the site's name as slug."""
+    jobs = []
+    for item in _feed_items(text):
+        employer, _, title = item.get("title", "").partition(": ")
+        if not (m := re.search(r"/job/(\d+)/", item.get("link", ""))) or not title:
+            continue
+        lines = [line.strip() for line in item.get("description", "").splitlines() if line.strip()]
+        url = item["link"].split("?", 1)[0]  # without the feed's tracking parameters
+        jobs.append(_job(site, site, m.group(1), employer, title, [_madgex_place(lines[-1] if lines else "")], "", url,
+                         "\n".join(lines), detail_url=url))
     return jobs
 
 
@@ -237,9 +330,35 @@ def fetch_amazon(polite: Polite, query: str, known: set[str] | None = None) -> l
     return jobs
 
 
-# "ats:slug" in config.yaml -> fetch function. Workday slugs are "<tenant>.<wdN>/<site>"; Amazon slugs are a search query.
+AJO_FEED = "https://academicjobsonline.org/ajo?joblist-0-0-0-----rss--"  # the one feed its job list links to
+
+
+def fetch_ajo(polite: Polite, slug: str, known: set[str] | None = None) -> list[Job]:
+    """`ajo:all`: every AcademicJobsOnline ad of about the last four weeks, in one request."""
+    return parse_ajo(polite.get(AJO_FEED).text)
+
+
+MADGEX_HOSTS = {"chronicle": "jobs.chronicle.com", "sciencecareers": "jobs.sciencecareers.org"}
+
+
+def fetch_chronicle(polite: Polite, query: str, known: set[str] | None = None) -> list[Job]:
+    return parse_madgex(polite.get(f"https://{MADGEX_HOSTS['chronicle']}/jobsrss/", params={"keywords": query}).text,
+                        "chronicle")
+
+
+def fetch_sciencecareers(polite: Polite, query: str, known: set[str] | None = None) -> list[Job]:
+    return parse_madgex(polite.get(f"https://{MADGEX_HOSTS['sciencecareers']}/jobsrss/",
+                                   params={"keywords": query}).text, "sciencecareers")
+
+
+# "ats:slug" in config.yaml -> fetch function. Workday slugs are "<tenant>.<wdN>/<site>"; Amazon, Chronicle, and Science
+# Careers slugs are a search query; AcademicJobsOnline has one feed, `ajo:all`.
 FETCHERS = {"greenhouse": fetch_greenhouse, "lever": fetch_lever, "ashby": fetch_ashby, "workday": fetch_workday,
-            "workable": fetch_workable, "amazon": fetch_amazon, "rippling": fetch_rippling, "bamboohr": fetch_bamboohr}
+            "workable": fetch_workable, "amazon": fetch_amazon, "rippling": fetch_rippling, "bamboohr": fetch_bamboohr,
+            "ajo": fetch_ajo, "chronicle": fetch_chronicle, "sciencecareers": fetch_sciencecareers}
+# Sources whose config entry is a search or a feed rather than a board: all their jobs get the source's name as slug,
+# so a job that two searches find is stored once.
+SHARED_SLUG = ("amazon", "ajo", "chronicle", "sciencecareers")
 
 
 def describe_error(e: Exception) -> str:

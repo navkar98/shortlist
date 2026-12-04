@@ -1,0 +1,17 @@
+description: >-
+  Postdoc openings at universities and research institutes worldwide, from academic job sites rather than one board
+  per university: every ad on AcademicJobsOnline (one RSS feed, about the last four weeks of ads; much of it physics
+  and mathematics), and postdoctoral searches in machine learning, AI, and computer science on the job sites of the
+  Chronicle of Higher Education and Science Careers (RSS, the newest 20 matches each). Seven requests per run.
+  Checked 2026-12-04.
+
+companies:
+  - ajo:all                                         # AcademicJobsOnline: every ad of about the last four weeks
+  # Chronicle of Higher Education jobs and Science Careers: a search matches words anywhere in an ad, so faculty and
+  # biology ads come too; the title filters and the scorer sort them out.
+  - chronicle:postdoctoral machine learning
+  - chronicle:postdoctoral artificial intelligence
+  - chronicle:postdoctoral computer science
+  - sciencecareers:postdoctoral machine learning
+  - sciencecareers:postdoctoral artificial intelligence
+  - sciencecareers:postdoctoral computer science

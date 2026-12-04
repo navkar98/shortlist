@@ -16,7 +16,7 @@ from .config import Config, HtmlBoard, Schedule, load_config
 from .db import single_run
 from .details import fetch_details
 from .discover import discover_sites, site_job_counts, site_sources
-from .fetchers import Job, fetch_all
+from .fetchers import SHARED_SLUG, Job, fetch_all
 from .html_boards import board_id, scrape_boards
 from .listings import fetch_listings
 from .notify import LIMITS, format_digest
@@ -53,7 +53,12 @@ def done_keys(conn: sqlite3.Connection, reject) -> set[str]:
 def boards_with_jobs(companies: list[str], recipes: list[HtmlBoard], jobs: list[Job]) -> set[str]:
     """Board ids (as in the full-scan schedule) that returned at least one job this run."""
     seen = {(j.ats, j.slug) for j in jobs}
-    ids = {c for c in companies if (c.partition(":")[0], "amazon" if c.startswith("amazon:") else c.partition(":")[2]) in seen}
+
+    def identity(company: str) -> tuple[str, str]:  # the (ats, slug) its jobs are stored under
+        ats, _, slug = company.partition(":")
+        return ats, ats if ats in SHARED_SLUG else slug
+
+    ids = {c for c in companies if identity(c) in seen}
     return ids | {board_id(b) for b in recipes if ("html", re.sub(r"[^a-z0-9]+", "-", b.name.lower()).strip("-")) in seen}
 
 

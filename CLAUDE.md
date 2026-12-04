@@ -11,7 +11,7 @@ on the code.
 - `__main__.py` CLI and the run pipeline (discover -> fetch -> store -> pre-filter -> details -> score -> notify).
 - `config.py` pydantic config, company packs (`packs/*.yaml`), and config.yaml editing that keeps comments.
 - `fetchers.py` ATS APIs (`FETCHERS`: greenhouse, lever, ashby, workday, workable, amazon,
-  rippling, bamboohr); `html_boards.py` CSS
+  rippling, bamboohr) and academic job feeds (ajo, chronicle, sciencecareers); `html_boards.py` CSS
   recipes; `listings.py` SimplifyJobs lists; `details.py` descriptions for list-only jobs; `render.py` Playwright.
 - `discover.py` careers page -> board or recipe (links, name guesses, JobPosting data, then a capped agent loop).
 - `scoring.py` `BACKENDS` (claude_cli, codex_cli, anthropic_api, openai_api): prompt + JSON schema in, dict out.
@@ -124,6 +124,20 @@ on the code.
   office), so it is not read. A missing company redirects (302) to bamboohr.com.
 - Workday's other host `wd<N>.myworkdaysite.com/recruiting/<tenant>/<site>`: the same tenants answer on
   `<tenant>.wd<N>.myworkdayjobs.com` (Microchip, Wells Fargo, Magna), so discovery maps it to a workday entry.
+- Academic job feeds (2026-12-04). AcademicJobsOnline: one RSS 1.0 feed (`fetchers.AJO_FEED`, the only feed its job
+  list links to), 257 ads posted Nov 6 - Dec 3; per item `ads:ID`, `ads:Univ`, `ads:Dept`, `ads:City`, `ads:State`,
+  `ads:Country` (ISO code; the state can repeat the country), `ads:Disciplines`, `ads:Deadline`, and the ad's full
+  text; links escape "&" twice, `/ajo/jobs/<ID>` opens the same ad; robots.txt has Crawl-delay 5. 10 of 257 ads write
+  some characters one UTF-8 byte per reference (`Ram&#xC3;&#xB3;n`, read as "RamÃ³n"); the parser decodes them back.
+  Chronicle (jobs.chronicle.com) and Science Careers (jobs.sciencecareers.org) are Madgex sites:
+  `/jobsrss/?keywords=<words>` gives the newest 20 matches (`opensearch:totalResults` counts all), words matched
+  anywhere in the ad; item title "<employer>: <title>", description a short summary whose last line is the place as
+  the employer typed it (129 jobs in eight searches): a country name ("Baltimore, Maryland, United States", most on
+  the Chronicle) or code ("Singapore (SG)", most on Science Careers), or neither ("Oxford, Oxfordshire", "Davis"); one
+  ran on after the code ("Taipei (TW)-a vibrant city ..."), two were a sentence; link
+  `/job/<id>/<slug>/?TrackID=...&utm_...`. Varbi (Swedish universities: kth, uu, lu, su `.varbi.com/what:rssfeed/`)
+  answers RSS with Swedish titles, also on `/en/`. 403 or bot checks: EURAXESS, CRA job ads, FindAPostdoc,
+  AcademicPositions, HigherEdJobs, University Affairs; Nature Careers' robots.txt disallows its job search.
 - iCIMS tenant hosts (careers-<x>.icims.com) disallow `/` in robots.txt: no iCIMS adapter. JazzHR (applytojob.com) and
   Jobvite serve HTML only (no JSON API seen): read them with a CSS recipe or discovery.
 - SimplifyJobs listings.json fields: id, company_name, title, locations, url, active, is_visible, category, degrees,
