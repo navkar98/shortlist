@@ -1,5 +1,6 @@
 import json
 import warnings
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -9,7 +10,7 @@ with warnings.catch_warnings():  # starlette's TestClient warns about its httpx 
     warnings.simplefilter("ignore")
     from fastapi.testclient import TestClient
 
-from shortlist import db, web
+from shortlist import db, scoring, web
 from shortlist.fetchers import Job
 
 CONFIG = """# my settings
@@ -71,7 +72,7 @@ def app(tmp_path, monkeypatch):
 
 def test_every_page_renders(app):
     client, *_ = app
-    for path in ("/", "/matches", "/tracker", "/sources", "/runs", "/settings", "/activity"):
+    for path in ("/", "/matches", "/tracker", "/sources", "/runs", "/usage", "/settings", "/activity"):
         response = client.get(path)
         assert response.status_code == 200, path
         assert "Shortlist" in response.text or path == "/activity"
@@ -217,7 +218,6 @@ def test_matches_page_in_pages_of_fifty(app):
 
 
 def test_template_helpers():
-    from datetime import datetime, timedelta, timezone
     now = datetime.now(timezone.utc)
     assert web.ago((now - timedelta(seconds=30)).isoformat()) == "just now"
     assert web.ago((now - timedelta(hours=3, minutes=5)).isoformat()) == "3h ago"
@@ -458,3 +458,91 @@ def test_jobs_are_picked_into_the_apply_queue_and_it_is_started_from_its_page(ap
     assert db.queue_statuses(conn) == {weak: "queued"}
     assert client.post("/queue/remove", data={"job": weak}, headers=TOKEN).status_code == 204
     assert db.queue_statuses(conn) == {} and "Nothing in the queue" in client.get("/queue").text
+
+
+def call(conn, task, ago_minutes=5, *, tokens=(100, 20, 0, 0), cost=0.01, **more):
+    """One kept model call; tokens: (input, output, cache read, cache write), or None when the backend reported none."""
+    names = ("input_tokens", "output_tokens", "cache_read", "cache_write")
+    at = (datetime.now(timezone.utc) - timedelta(minutes=ago_minutes)).isoformat(timespec="seconds")
+    db.record_call(conn, {"at": at, "task": task, "ref": "", "backend": "claude_cli", "model": "sonnet", "items": 1,
+                          "ok": 1, "seconds": 5.0, **(dict(zip(names, tokens), cost_usd=cost) if tokens else {}), **more})
+
+
+def test_usage_page_shows_tokens_limits_and_what_tasks_are_expected_to_use(app):
+    client, tmp_path, ids, _ = app
+    empty = client.get("/usage").text
+    assert "No model call recorded yet" in empty and "reported with the next model call" in empty
+    assert empty.count("Not measured yet") == 6 and "Check limits now" in empty
+
+    conn = db.connect(str(tmp_path / "shortlist.db"))
+    soon = (datetime.now(timezone.utc) + timedelta(hours=2, minutes=30, seconds=30)).isoformat(timespec="seconds")
+    # a batch of 12 with two re-checks alone: (36,000 + 2 * 6,000) / 12 = 4,000 tokens a job
+    call(conn, "score", tokens=(20_000, 1_000, 5_000, 10_000), cost=0.12, items=12, seconds=14.0,
+         limits={"five_hour": {"used": 0.42, "resets_at": soon}, "seven_day": {"used": 0.93, "resets_at": None}})
+    call(conn, "recheck", tokens=(5_000, 200, 800, 0), cost=0.012)
+    call(conn, "recheck", tokens=(5_000, 200, 800, 0), cost=0.012)
+    call(conn, "apply", tokens=(8_000, 500, 1_500, 0), ref="greenhouse:acme:1")
+    call(conn, "apply", tokens=(8_000, 500, 1_500, 0), ref="greenhouse:acme:1")
+    call(conn, "apply", tokens=(8_000, 500, 1_500, 0), ref="greenhouse:acme:2", ok=0)  # failed: counted, not averaged
+    call(conn, "discover", tokens=None, ref="https://initech.example/careers")       # a backend that reports nothing
+    call(conn, "score", 60 * 24 * 3, tokens=(1_000_000, 0, 0, 0), items=12)           # three days ago
+    expected = web.expected_usage(conn)
+    assert expected["job"]["tokens"] == pytest.approx((36_000 + 2 * 6_000 + 1_000_000) / 24)
+    assert expected["rescore"]["tokens"] == 6_000 and expected["rescore"]["basis"] == "2 jobs scored alone"
+    assert expected["apply"]["tokens"] == 20_000 and expected["apply"]["basis"] == "1 job, 2 agent calls"
+    assert "discover" not in expected and "check" not in expected
+
+    day = client.get("/usage?days=1").text
+    assert "42%" in day and "resets in 2h 30m" in day and "93%" in day and 'class="meter bad"' in day
+    assert "78.0k" in day                       # 36,000 + 12,000 + 30,000 tokens in the last 24 hours
+    assert "1 failed" in day and "1 call did not report tokens" in day
+    assert "A run at its cap: 300 new jobs" in day and "greenhouse:acme:2" in day and "initech.example" in day
+    assert "1.08M" in client.get("/usage?days=7").text and "1.08M" in client.get("/usage?days=99").text  # 99: 7 days
+    assert "1.08M" not in day
+
+    db.queue_add(conn, [ids["ML Engineer, Ranking"], ids["Data Scientist, Payments"]], "2026-11-12T10:00:00+00:00")
+    assert "The apply queue now: 2 jobs" in client.get("/usage").text
+    queue = " ".join(client.get("/queue").text.split())
+    assert "Expect about <b>40.0k</b> tokens for the 2 waiting" in queue
+    count = " ".join(client.get("/rescore/count?from_score=80&scope=all").text.split())
+    assert "about <b>6.00k</b> tokens and 5 s in all" in count
+
+
+def test_limits_that_started_over_say_so(app):
+    client, tmp_path, *_ = app
+    conn = db.connect(str(tmp_path / "shortlist.db"))
+    past = (datetime.now(timezone.utc) - timedelta(hours=3)).isoformat(timespec="seconds")
+    call(conn, "check", 60 * 4, limits={"five_hour": {"used": 0.8, "resets_at": past}})
+    page = client.get("/usage").text
+    assert "started over 3h ago (it stood at 80%)" in page and "80%<small>" not in page
+
+
+def test_check_limits_now_makes_one_small_call(app, monkeypatch):
+    client, tmp_path, *_ = app
+    prompts = []
+    monkeypatch.setitem(scoring.BACKENDS, "claude_cli", lambda prompt, schema, cfg: prompts.append(prompt) or {"ok": True})
+    assert client.post("/usage/check").status_code == 403  # no token
+    response = client.post("/usage/check", headers=TOKEN)
+    assert response.status_code == 204 and response.headers["HX-Refresh"] == "true"
+    assert prompts == [scoring.CHECK_PROMPT]
+    conn = db.connect(str(tmp_path / "shortlist.db"))
+    assert [tuple(r) for r in conn.execute("SELECT task, ok FROM model_calls")] == [("check", 1)]
+
+    def down(prompt, schema, cfg):
+        raise RuntimeError("claude exited 1: Usage limit reached")
+
+    monkeypatch.setitem(scoring.BACKENDS, "claude_cli", down)
+    response = client.post("/usage/check", headers=TOKEN)
+    assert response.status_code == 502 and "Usage limit reached" in response.text
+    assert [tuple(r) for r in conn.execute("SELECT task, ok FROM model_calls")] == [("check", 1), ("check", 0)]
+
+
+def test_usage_numbers_read_at_a_glance():
+    assert [web.compact(n) for n in (None, 0, 950, 1_000, 12_340, 456_700, 4_560_000)] == \
+        ["–", "0", "950", "1.00k", "12.3k", "457k", "4.56M"]
+    assert [web.took(s) for s in (4.2, 210, 7_200)] == ["4 s", "3.5 min", "2.0 h"]
+    assert [web.usd(a) for a in (0.0004, 0.0305, 4.41, 1234.5)] == ["under $0.001", "$0.030", "$4.41", "$1,234.50"]
+    now = datetime.now(timezone.utc)
+    assert web.until((now + timedelta(days=5, hours=8, minutes=1)).isoformat()) == "in 5d 8h"
+    assert web.until((now + timedelta(seconds=20)).isoformat()) == "in 1m"
+    assert web.until((now - timedelta(minutes=1)).isoformat()) == "" and web.until(None) == ""

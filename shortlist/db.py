@@ -118,10 +118,39 @@ CREATE TABLE IF NOT EXISTS apply_accounts (
     host     TEXT PRIMARY KEY,
     first_at TEXT NOT NULL
 )"""
+# Every model call (scoring.ask), for the web app's Usage page. Token counts are NULL when the backend doesn't report
+# them; cost_usd is what the claude CLI says the tokens cost at list prices, which a subscription is not billed.
+CALLS_SCHEMA = """
+CREATE TABLE IF NOT EXISTS model_calls (
+    at            TEXT NOT NULL,     -- UTC ISO timestamp, when the call ended
+    task          TEXT NOT NULL,     -- score | recheck | rescore | discover | apply | check
+    ref           TEXT NOT NULL DEFAULT '',  -- discover: the careers page; apply: the job ("ats:slug:job_id" or its link)
+    backend       TEXT NOT NULL,
+    model         TEXT NOT NULL,
+    items         INTEGER NOT NULL,  -- jobs in a scoring call, else 1
+    ok            INTEGER NOT NULL,  -- 0: the call failed
+    seconds       REAL NOT NULL,
+    input_tokens  INTEGER,           -- read at full price, not from or into the cache
+    output_tokens INTEGER,
+    cache_read    INTEGER,
+    cache_write   INTEGER,
+    cost_usd      REAL
+)"""
+# Where a subscription's limits stood when a call last reported them: 'five_hour' (the session) and 'seven_day'.
+LIMITS_SCHEMA = """
+CREATE TABLE IF NOT EXISTS model_limits (
+    backend   TEXT NOT NULL,
+    name      TEXT NOT NULL,
+    used      REAL NOT NULL,   -- 0.13: 13% of the limit
+    resets_at TEXT,
+    seen_at   TEXT NOT NULL,
+    PRIMARY KEY (backend, name)
+)"""
 # Scored jobs are a tiny part of `jobs`; the web app mostly reads those. Both indexes change only when a job is first
 # stored or scored, not with each run's last_seen.
 INDEXES = ("CREATE INDEX IF NOT EXISTS jobs_scored ON jobs(score) WHERE status = 'scored'",
-           "CREATE INDEX IF NOT EXISTS jobs_new ON jobs(first_seen) WHERE status IS NULL")
+           "CREATE INDEX IF NOT EXISTS jobs_new ON jobs(first_seen) WHERE status IS NULL",
+           "CREATE INDEX IF NOT EXISTS model_calls_at ON model_calls(at)")
 # Columns added after the first release of a table; `connect` adds any that an older database lacks.
 ADDED_COLUMNS = {
     "jobs": {"description": "TEXT",   # kept for scored jobs, for the job detail view and rescoring
@@ -189,7 +218,7 @@ def connect(path: str, *, any_thread: bool = False) -> sqlite3.Connection:
     # " ml research " for a title, so a query can pick a group: job_groups(title) LIKE '% ml %'
     conn.create_function("job_groups", 1, lambda title: f" {' '.join(groups(title))} ", deterministic=True)
     for schema in (SCHEMA, RUNS_SCHEMA, SITES_SCHEMA, SCANS_SCHEMA, TRACKING_SCHEMA, BOARDS_SCHEMA, QUESTIONS_SCHEMA,
-                   QUEUE_SCHEMA, ACCOUNTS_SCHEMA):
+                   QUEUE_SCHEMA, ACCOUNTS_SCHEMA, CALLS_SCHEMA, LIMITS_SCHEMA):
         conn.execute(schema)
     with conn:
         for table, columns in ADDED_COLUMNS.items():
@@ -397,6 +426,20 @@ def account_hosts(conn: sqlite3.Connection) -> dict[str, str]:
 def add_account_hosts(conn: sqlite3.Connection, hosts: list[str], now: str) -> None:
     with conn:
         conn.executemany("INSERT OR IGNORE INTO apply_accounts (host, first_at) VALUES (?, ?)", [(h, now) for h in hosts])
+
+
+def record_call(conn: sqlite3.Connection, call: dict) -> None:
+    """Keep one model call: the model_calls columns by name, those the backend didn't report left out, and under
+    `limits` where each limit stood ({name: {used, resets_at}}), which replaces what was known about it."""
+    columns = ("at", "task", "ref", "backend", "model", "items", "ok", "seconds", "input_tokens", "output_tokens",
+               "cache_read", "cache_write", "cost_usd")
+    with conn:
+        conn.execute(f"INSERT INTO model_calls ({', '.join(columns)}) VALUES ({', '.join('?' * len(columns))})",
+                     [call.get(c) for c in columns])
+        conn.executemany("INSERT OR REPLACE INTO model_limits (backend, name, used, resets_at, seen_at)"
+                         " VALUES (?, ?, ?, ?, ?)",
+                         [(call["backend"], name, limit["used"], limit["resets_at"], call["at"])
+                          for name, limit in (call.get("limits") or {}).items()])
 
 
 def upsert_jobs(conn: sqlite3.Connection, jobs: list[Job], now: str) -> int:

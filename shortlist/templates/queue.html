@@ -10,7 +10,9 @@
     <p class="lede">The jobs you picked on <a href="/matches">Matches</a>. Shortlist opens its own browser window and works
       through them one after another with your stored answers. A form that asks something new leaves its job waiting
       on <a href="/questions">Questions</a>, and the next one starts. A site that shows a CAPTCHA or emails you a code
-      keeps its tab open for you to finish, and you get a message.</p>
+      keeps its tab open for you to finish, and you get a message.{% if expected and waiting %} Expect about
+      <b>{{ (expected.tokens * waiting) | compact }}</b> tokens for the {{ waiting }} waiting
+      (<a href="/usage">{{ expected.tokens | compact }} a job</a> so far).{% endif %}</p>
   </div>
   <div class="actions">
     {% set busy = activity.running or run_elsewhere or not waiting %}

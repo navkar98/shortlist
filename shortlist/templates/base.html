@@ -22,7 +22,8 @@
                                            ("tracker", "Applications", "columns", "/tracker"),
                                            ("queue", "Apply queue", "inbox", "/queue"),
                                            ("questions", "Questions", "edit", "/questions"), ("sources", "Sources", "globe", "/sources"),
-                                           ("runs", "Runs", "activity", "/runs"), ("settings", "Settings", "sliders", "/settings")] %}
+                                           ("runs", "Runs", "activity", "/runs"), ("usage", "Usage", "cpu", "/usage"),
+                                           ("settings", "Settings", "sliders", "/settings")] %}
         <a href="{{ href }}" class="{{ 'active' if nav == key }}" {{ 'aria-current="page"' | safe if nav == key }}>
           {{ icon(glyph) }}<span class="label">{{ label }}</span>
           {% if counts and counts.get(key) %}<span class="count" title="{{ {'matches': 'Strong matches nobody has acted on', 'questions': 'Application questions waiting for your answer', 'queue': 'Jobs waiting in the apply queue'}.get(key, 'Applications in play') }}">{{ counts[key] }}</span>{% endif %}

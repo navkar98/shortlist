@@ -15,7 +15,8 @@ import yaml
 
 from . import db, notify
 from .config import Config, available_packs, load_config, replace_sections, with_packs
-from .scoring import BACKENDS, DEFAULT_MODELS, KEY_ENV, _describe, api_key, needs_key
+from .scoring import CHECK_PROMPT, CHECK_SCHEMA, DEFAULT_MODELS, KEY_ENV, _describe, api_key, needs_key
+from .scoring import ask as ask_model
 
 ROOT = Path(__file__).resolve().parents[1]
 RESUME_MARKER = "<!-- shortlist: replace this template with your resume -->"
@@ -27,7 +28,6 @@ The scorer reads this file together with `preferences` in config.yaml. You can a
 (python -m shortlist web, Settings page).
 """
 LABELS = {True: " ok ", False: "FAIL", None: "note"}
-CHECK_SCHEMA = {"type": "object", "required": ["ok"], "properties": {"ok": {"type": "boolean"}}}
 
 
 def ask(question: str, default: str = "", *, yes: bool = False, secret: bool = False) -> str:
@@ -318,7 +318,7 @@ def check(config_path: Path, *, call: bool = True, send_test: bool = False) -> i
     elif call:
         started = time.monotonic()
         try:
-            answer = BACKENDS[s.backend]("This is a connection test. Answer with ok set to true.", CHECK_SCHEMA, s)
+            answer = ask_model(CHECK_PROMPT, CHECK_SCHEMA, s, "check", db_path=cfg.db_path)
             report(answer.get("ok") is True, f"{use} ({where}): answered in {time.monotonic() - started:.0f}s")
         except Exception as e:
             report(False, f"{use} ({where}): {_describe(e)}")

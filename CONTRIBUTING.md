@@ -103,6 +103,10 @@ A backend is a function `(prompt: str, schema: dict, cfg: Scoring) -> dict` that
 on any failure. Register it in `BACKENDS` in `scoring.py` (plus `DEFAULT_MODELS` and `KEY_ENV` if it has them), add
 it to the wizard's choices in `wizard.py`, document it in the README, and test it with `httpx.MockTransport` against
 the response shapes in the provider's documentation (`tests/test_backends.py`). Discovery uses the same function.
+Callers never call a backend directly: they call `scoring.ask`, which records each call for the Usage page. A
+backend that knows what its call used puts it in `scoring._used` (`input_tokens`, `output_tokens`, `cache_read`,
+`cache_write`, `cost_usd`, `limits`), from fields seen in a real response; one that doesn't is counted by calls and
+time.
 
 ### Add a notification channel
 

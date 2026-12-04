@@ -220,7 +220,8 @@ def process(cfg: Config, conn: sqlite3.Connection, jobs: list[Job], resume: str,
             db.mark_duplicates(conn, copies, key)
 
     scores, failed = score_jobs([rep for rep, _ in roles], resume, cfg.preferences, cfg.scoring, feedback=feedback,
-                                recheck_from=cfg.min_score - 15 if cfg.scoring.recheck_alone else None, on_scores=save)
+                                recheck_from=cfg.min_score - 15 if cfg.scoring.recheck_alone else None, on_scores=save,
+                                db_path=cfg.db_path)
     for rep, copies in roles:
         if rep.key in failed:
             db.save_result(conn, rep, None, None, now, scored_with)
@@ -302,7 +303,7 @@ def rescore(cfg: Config, *, from_score: int | None, everything: bool, limit: int
                 db.save_result(conn, by_key[key], result.model_dump_json(), result.score, now, current)
 
         scores, _ = score_jobs(jobs, resume, cfg.preferences, cfg.scoring.model_copy(update={"batch_size": 1}),
-                               feedback=feedback, on_scores=save)
+                               feedback=feedback, on_scores=save, task="rescore", db_path=cfg.db_path)
         line = cfg.min_score
         up = sum(1 for k, s in scores.items() if s.score >= line > before[k])
         down = sum(1 for k, s in scores.items() if before[k] >= line > s.score)
