@@ -19,8 +19,12 @@ ANSWERS = {"files": {"resume": "/files/resume.pdf"}, "answers": [{"question": "F
 class FakeBrowser:
     closed = False
 
-    def __init__(self, fail=(), page=SNAPSHOT):
+    def __init__(self, fail=(), page=SNAPSHOT, reads=None):
         self.done, self.fail, self.page, self.tabs, self.opened, self.waited = [], set(fail), page, 1, [], 0
+        self.now = reads or {}  # ref -> (what it reads when pressed, is a button); unknown: ("", False)
+
+    def reads(self, ref):
+        return self.now.get(ref, ("", False))
 
     def snapshot(self):
         return self.page
@@ -130,6 +134,24 @@ def test_the_password_is_typed_only_on_the_jobs_site_and_known_job_boards():
     assert browser.done == [("click", "e1")] and "not on login.elsewhere.example: hand this one over" in prompts[2]
 
 
+def test_a_click_never_presses_a_button_that_sends_even_one_the_page_turned_into_submit():
+    page = SNAPSHOT + '\n- button "Save and Continue" [ref=e7]\n- link "Submit your resume" [ref=e8]'
+    # In the snapshot, "Save and Continue"; when pressed, the page's footer button reads "Submit" (a Workday form).
+    browser = FakeBrowser(page=page, reads={"e7": ("Submit", True), "e8": ("Submit your resume", False)})
+    ask, prompts = scripted(step(actions=[("click", "e7", "")]), step(actions=[("click", "e8", "")]), step("give_up"))
+    assert run(browser, ask).status == "stopped"
+    assert browser.done == [("click", "e8")]  # the link went; the button that sends never did
+    assert 'it reads "Submit": the button that sends the application is pressed with submit, never with click' in prompts[1]
+
+
+def test_a_button_that_changed_since_the_snapshot_is_not_pressed_and_not_counted_as_stuck():
+    page = SNAPSHOT + '\n- button "Save and Continue" [ref=e7]'
+    browser = FakeBrowser(page=page, reads={"e7": ("Review", True)})
+    ask, prompts = scripted(*[step(actions=[("click", "e7", "")])] * 5, step("give_up", reason="x"))
+    assert run(browser, ask, max_calls=10).status == "stopped" and browser.done == []
+    assert 'it reads "Review" now, not "Save and Continue": the page changed after you saw it' in prompts[1]
+
+
 def test_submit_among_other_actions_is_refused():
     browser, (ask, prompts) = FakeBrowser(), scripted(step(actions=[("submit", "e5", ""), ("fill", "e2", "x")]),
                                                       step("give_up", reason="stuck"))
@@ -186,10 +208,31 @@ def test_a_failed_action_stops_its_turn_and_is_told_to_the_agent():
     assert browser.done == [] and 'fill textbox "First Name" failed: RuntimeError: element is not visible' in prompts[1]
 
 
-def test_three_failed_turns_in_a_row_end_the_application():
+def test_the_same_failing_action_three_more_times_ends_the_application():
     browser, (ask, _) = FakeBrowser(fail={"e5"}), scripted(*[step(actions=[("click", "e5", "")])] * 5)
-    outcome = run(browser, ask, max_calls=10)
-    assert (outcome.status, outcome.calls) == ("failed", 3) and outcome.note.startswith("stuck: click button")
+    outcome = run(browser, ask, max_calls=10)  # the first try was new; three repeats after it are stuck
+    assert (outcome.status, outcome.calls) == ("failed", 4) and outcome.note.startswith("stuck: click button")
+
+
+def test_a_page_that_changed_under_an_action_is_said_plainly_and_not_counted_as_stuck():
+    class Changing(FakeBrowser):
+        def click(self, ref):
+            raise RuntimeError('Locator.click: Invalid frame in aria-ref selector "aria-ref=f4e308"')
+    ask, prompts = scripted(*[step(actions=[("click", "e5", "")])] * 4, step("give_up", reason="x"))
+    assert run(Changing(), ask, max_calls=10).status == "stopped"
+    assert "failed: the page changed after you saw it; look at it again" in prompts[1]
+
+
+def test_a_turn_that_moved_on_is_not_counted_as_stuck_but_the_same_fill_again_is():
+    page = SNAPSHOT + '\n- combobox "Phone Device Type" [ref=e6]'
+    pick = step(actions=[("choose", "e6", "Mobile")])
+    ask, _ = scripted(pick, pick, step(actions=[("fill", "e2", "Alex"), ("choose", "e6", "Mobile")]), pick,
+                      step("give_up", reason="x"))
+    outcome = run(FakeBrowser(fail={"e6"}, page=page), ask, max_calls=10)
+    assert (outcome.status, outcome.calls) == ("stopped", 5)  # the third turn filled the name: not stuck
+    again = step(actions=[("fill", "e2", "Alex"), ("click", "e5", "")])  # a sign-in form before a button that fails
+    outcome = run(FakeBrowser(fail={"e5"}), scripted(*[again] * 6)[0], max_calls=10)
+    assert (outcome.status, outcome.calls) == ("failed", 4) and outcome.note.startswith("stuck: click button")
 
 
 def test_nothing_after_a_click_is_done():
@@ -212,6 +255,9 @@ def test_preferences_reach_the_agent_for_questions_about_working_at_the_location
     run(FakeBrowser(), ask, preferences="Locations: United States. Places: san mateo, boston")
     assert "<preferences>\nLocations: United States. Places: san mateo, boston\n</preferences>" in prompts[0]
     assert "never from the preferences" in prompts[0]  # visa and authorization stay with the stored answers
+    # Optional fields the resume covers are filled: a job's role description is its lines from the resume.
+    assert "the role description: that job's lines from the resume as written" in prompts[0]
+    assert "An optional field is filled whenever the stored answers, the resume or the preferences have" in prompts[0]
 
 
 def test_unknown_files_bad_refs_and_the_call_cap():
