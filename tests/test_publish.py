@@ -130,8 +130,10 @@ def git(folder, *args):
     return subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True, check=True).stdout
 
 
-def test_changes_are_committed_and_pushed_and_nothing_else(setup):
+def test_changes_are_committed_and_pushed_and_nothing_else(setup, monkeypatch):
     cfg, conn, folder = setup
+    write = publish.write
+    monkeypatch.setattr(publish, "write", lambda cfg, conn: write(cfg, conn, NOW))  # the setup's jobs are seen by NOW
     remote = folder.parent / "remote.git"
     subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True)
     subprocess.run(["git", "clone", "-q", str(remote), str(folder)], check=True, capture_output=True)
