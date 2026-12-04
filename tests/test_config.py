@@ -21,10 +21,16 @@ def test_paths_resolve_next_to_config_and_companies_dedupe(tmp_path):
 
 
 @pytest.mark.parametrize("company", ["smartrecruiters:acme", "workday:acme", "workday:acme/External", "greenhouse:", "acme",
-                                     "bamboohr:acme.evil.example/x", "bamboohr:Acme Co"])
+                                     "bamboohr:acme.evil.example/x", "bamboohr:Acme Co", "ajo:computer science"])
 def test_rejects_bad_company_entries(tmp_path, company):
     with pytest.raises(ValidationError):
         load_config(write(tmp_path, f"companies: ['{company}']\n"))
+
+
+def test_academic_job_feeds_are_companies_entries(tmp_path):
+    cfg = load_config(write(tmp_path, "companies: [ajo:all, 'chronicle:postdoctoral machine learning',"
+                                      " 'sciencecareers:postdoctoral computer science']\n"))
+    assert cfg.companies[0] == "ajo:all" and len(cfg.companies) == 3
 
 
 def test_rejects_unknown_backend(tmp_path):

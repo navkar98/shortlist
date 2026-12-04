@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 import threading
 import time
 from collections import Counter
@@ -8,9 +9,10 @@ from pathlib import Path
 import httpx
 import pytest
 
-from shortlist.fetchers import (AMAZON_MAX_RESULTS, MAX_DESCRIPTION_CHARS, fetch_all, host_group, html_to_text,
-                                parse_amazon, parse_ashby, parse_bamboohr, parse_bamboohr_detail, parse_greenhouse,
-                                parse_lever, parse_rippling, parse_rippling_detail, parse_workable, parse_workday)
+from shortlist.fetchers import (AJO_FEED, AMAZON_MAX_RESULTS, MAX_DESCRIPTION_CHARS, fetch_all, host_group,
+                                html_to_text, parse_ajo, parse_amazon, parse_ashby, parse_bamboohr, parse_bamboohr_detail,
+                                parse_greenhouse, parse_lever, parse_madgex, parse_rippling, parse_rippling_detail,
+                                parse_workable, parse_workday)
 from shortlist.polite import pace_key
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -302,6 +304,108 @@ def test_amazon_pages_newest_first_and_stops_at_the_cap():
 
     jobs = fetch_all(["amazon:machine learning"], transport=httpx.MockTransport(handler))
     assert len(jobs) == AMAZON_MAX_RESULTS and offsets == [0, 100, 200, 300, 400]
+
+
+def feed(name):
+    return (FIXTURES / f"{name}.xml").read_text(encoding="utf-8")
+
+
+def test_ajo_feed_fields():
+    text = feed("ajo_jobs")
+    jobs = {j.job_id: j for j in parse_ajo(text)}
+    assert len(jobs) == text.count("<item ") == 11
+    for j in jobs.values():
+        assert (j.ats, j.slug, j.key) == ("ajo", "ajo", f"ajo:ajo:{j.job_id}")
+        assert j.url == f"https://academicjobsonline.org/ajo/jobs/{j.job_id}"
+        assert j.title and j.company and j.location and j.description and not j.detail_url
+        for leftover in ("&lt;", "&amp;", "&#x", "?rss"):
+            assert leftover not in j.description + j.url
+    alberta = jobs["33593"]
+    assert (alberta.company, alberta.title) == ("University of Alberta", "Tenure-Track Position in Theory")
+    assert alberta.location == "Edmonton, Alberta, Canada"  # ads:Country "CA", spelled out for location filters
+    assert alberta.description.startswith("Department: Department of Computing Science\nDisciplines: Computer Science"
+                                          "\nDeadline: Mon, 25 Jan 2027")
+    assert "Theoretical Computing Science" in alberta.description
+    assert jobs["33548"].location == "Oxford, Oxfordshire, United Kingdom"
+    assert jobs["33576"].location == "Kyiv, Ukraine"            # the state repeats the country
+    assert jobs["33550"].location == "Taipei, Taiwan"           # no city
+    assert "Department:" not in jobs["33576"].description       # no department
+    assert jobs["33500"].title == "Postdoctoral Researcher in AI and HPC Engineering"
+
+
+def test_ajo_characters_written_one_utf8_byte_each_are_decoded_back():
+    text = feed("ajo_jobs")
+    assert "Ram&#xC3;&#xB3;n" in text and "Universit&#xC3;&#xA4;t M&#xC3;&#xBC;nchen" in text  # as AJO sends them
+    jobs = {j.job_id: j for j in parse_ajo(text)}
+    assert jobs["33337"].title == "“Ramón y Cajal” Tenure-Track Positions"
+    assert jobs["33508"].company == "Technische Universität München"
+    assert jobs["33573"].title == "Assistant/Associate/Full Professor"  # was wrapped in zero-width spaces
+    garbled = re.compile("[\xc2-\xdf][\x80-\xbf]|[\xe0-\xef][\x80-\xbf]{2}")
+    assert not any(garbled.search(j.title + j.company + j.location + j.description) for j in jobs.values())
+    assert jobs["33593"].company == "University of Alberta"  # untouched text stays as it was
+
+
+@pytest.mark.parametrize("site", ["chronicle", "sciencecareers"])
+def test_madgex_feed_fields(site):
+    text = feed(f"{site}_postdoctoral_machine_learning")
+    jobs = parse_madgex(text, site)
+    assert len(jobs) == text.count("<item>") == 20 and len({j.job_id for j in jobs}) == 20
+    for j in jobs:
+        assert (j.ats, j.slug) == (site, site) and j.company and j.title and ": " not in j.company
+        assert j.url == j.detail_url and j.url.startswith(f"https://jobs.{site}.") and "?" not in j.url
+        assert f"/job/{j.job_id}/" in j.url and j.location and j.location.split(",")[0] in j.description
+
+
+def test_madgex_title_and_place():
+    [first, *_] = parse_madgex(feed("chronicle_postdoctoral_machine_learning"), "chronicle")
+    assert (first.company, first.title, first.job_id) == ("Bentonville Institute of Technology", "Postdoctoral Scholar",
+                                                         "38067424")
+    assert first.url == "https://jobs.chronicle.com/job/38067424/postdoctoral-scholar/"
+    assert first.location == "Bentonville, Arkansas" and first.description.endswith("Bentonville, Arkansas")
+    assert "AI-enabled STEM curriculum" in first.description
+    places = {j.company: j.location for j in parse_madgex(feed("sciencecareers_postdoctoral_machine_learning"),
+                                                          "sciencecareers")}
+    assert places["Nanyang Technological University"] == "Singapore"              # "Singapore (SG)"
+    assert places["ETH Zurich"] == "Canton of Zürich, Switzerland"                 # "Canton of Zürich (CH)"
+    assert places["NYU Langone Health"] == "New York City, New York, United States"
+    assert places["Baylor College of Medicine"] == "Houston, TX"                   # no summary line before the place
+    # "Taipei (TW)-a vibrant city blending modern, rich culture and convenient transportation.": the place ends at the code
+    assert places["Institute of Biomedical Sciences, Academia Sinica"] == "Taipei, Taiwan"
+
+
+def test_feeds_take_one_request_each_and_searches_share_one_identity():
+    paths = []
+
+    def handler(request):
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        paths.append(str(request.url))
+        if request.url.host == "academicjobsonline.org":
+            return httpx.Response(200, text=feed("ajo_jobs"))
+        assert request.url.path == "/jobsrss/"
+        return httpx.Response(200, text=feed("chronicle_postdoctoral_machine_learning"))
+
+    jobs = fetch_all(["ajo:all", "chronicle:postdoctoral machine learning", "chronicle:postdoctoral computer science"],
+                     transport=httpx.MockTransport(handler))
+    assert sorted(paths) == sorted([AJO_FEED, "https://jobs.chronicle.com/jobsrss/?keywords=postdoctoral+machine+learning",
+                                    "https://jobs.chronicle.com/jobsrss/?keywords=postdoctoral+computer+science"])
+    assert len(jobs) == 11 + 20 + 20 and len({j.key for j in jobs}) == 11 + 20  # one job found by two searches: one key
+    assert {j.slug for j in jobs} == {"ajo", "chronicle"}
+
+
+def test_a_feed_that_answers_with_a_web_page_is_skipped_on_one_line(caplog):
+    def handler(request):
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        if request.url.host == "jobs.sciencecareers.org":
+            return httpx.Response(200, text="<!DOCTYPE html><html><body><p>Checking your browser<br></body></html>")
+        return httpx.Response(200, text=feed("chronicle_postdoctoral_machine_learning"))
+
+    caplog.set_level(logging.INFO, logger="shortlist.fetchers")
+    jobs = fetch_all(["sciencecareers:postdoctoral ai", "chronicle:postdoctoral ai"], transport=httpx.MockTransport(handler))
+    assert len(jobs) == 20 and {j.ats for j in jobs} == {"chronicle"}
+    [line] = [r.getMessage() for r in caplog.records if r.getMessage().startswith("sciencecareers:")]
+    assert line.startswith("sciencecareers:postdoctoral ai: skipped (ParseError: ")
 
 
 def test_robots_txt_disallow_skips_the_company(caplog):

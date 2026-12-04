@@ -373,6 +373,21 @@ def test_matches_by_stage_and_field(app):
     assert 'value="research" checked><span>Research\n      <span class="count">1</span>' in rows
 
 
+def test_postdocs_have_their_own_filter(app):
+    client, tmp_path, *_ = app
+    conn = db.connect(str(tmp_path / "shortlist.db"))
+    for n, title in (("12", "Postdoctoral Research Associate, Machine Learning"), ("13", "PhD Research Scientist")):
+        j = job(n, title)
+        db.upsert_jobs(conn, [j], "2026-10-20T10:00:00+00:00")
+        db.save_result(conn, j, json.dumps({"job_id": j.key, "score": 75, "matched_skills": [], "missing_skills": [],
+                                            "dealbreakers": [], "one_line_reason": "fit"}), 75, "2026-10-20T10:05:00+00:00")
+    assert 'name="level" value="postdoc"' in client.get("/matches").text
+    rows = client.get("/matches/rows", params={"level": "postdoc", "min_score": 0}).text
+    assert "Postdoctoral Research Associate, Machine Learning" in rows and "PhD Research Scientist" not in rows
+    rows = client.get("/matches/rows", params={"level": "phd", "min_score": 0}).text  # both are PhD-level roles
+    assert "Postdoctoral Research Associate, Machine Learning" in rows and "PhD Research Scientist" in rows
+
+
 def test_a_run_from_a_closed_web_app_is_followed_in_its_own_log(app):
     """The web app started a run, was closed, and opened again: the run is still going and logs to logs/<run>.log."""
     client, tmp_path, *_ = app

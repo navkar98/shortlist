@@ -241,9 +241,12 @@ def test_full_scans_are_recorded_only_for_boards_that_returned_jobs():
     job = lambda ats, slug: Job(ats=ats, slug=slug, job_id="1", company="c", title="t", location="", remote=False,
                                 url="https://x", description="")
     boards = [HtmlBoard(name="Acme Labs", url="https://acme/jobs"), HtmlBoard(name="Globex", url="https://globex/jobs")]
-    found = cli.boards_with_jobs(["workday:a.wd1/X", "workday:b.wd1/Y", "amazon:machine learning"], boards,
-                                 [job("workday", "a.wd1/X"), job("amazon", "amazon"), job("html", "acme-labs")])
-    assert found == {"workday:a.wd1/X", "amazon:machine learning", "html:https://acme/jobs"}
+    found = cli.boards_with_jobs(["workday:a.wd1/X", "workday:b.wd1/Y", "amazon:machine learning", "ajo:all",
+                                  "chronicle:postdoctoral computer science", "sciencecareers:postdoctoral ai"], boards,
+                                 [job("workday", "a.wd1/X"), job("amazon", "amazon"), job("html", "acme-labs"),
+                                  job("ajo", "ajo"), job("chronicle", "chronicle")])
+    assert found == {"workday:a.wd1/X", "amazon:machine learning", "html:https://acme/jobs", "ajo:all",
+                     "chronicle:postdoctoral computer science"}
 
 
 def setup_jobs():

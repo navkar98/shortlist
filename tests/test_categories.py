@@ -13,6 +13,13 @@ def test_titles_fall_into_stages_and_fields():
     assert groups("Account Executive") == ()
 
 
+def test_postdocs_get_their_own_group_too():
+    assert groups("Postdoctoral Research Associate - School of Computer Science - MLD") == ("phd", "postdoc", "research")
+    assert groups("Post-doc in Machine Learning") == ("phd", "postdoc", "research", "ml")
+    assert groups("Postdocs, Fairness in Recommender Systems") == ("phd", "postdoc", "research", "ml")
+    assert "postdoc" not in groups("PhD Researcher, Machine Learning") and "postdoc" not in groups("Doctoral Student")
+
+
 def test_whole_words_only():
     assert groups("Senior HTML Developer") == ("senior", "software")  # "ml" is not in "HTML"
     assert "intern" not in groups("International Payments Engineer")

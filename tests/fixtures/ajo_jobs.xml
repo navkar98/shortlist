@@ -1,0 +1,950 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<rdf:RDF
+ xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+ xmlns="http://purl.org/rss/1.0/"
+ xmlns:admin="http://webns.net/mvcb/"
+ xmlns:ads="https://academicjobsonline.org/ajo/ads.rss"
+ xmlns:content="http://purl.org/rss/1.0/modules/content/"
+ xmlns:dc="http://purl.org/dc/elements/1.1/"
+ xmlns:syn="http://purl.org/rss/1.0/modules/syndication/"
+ xmlns:taxo="http://purl.org/rss/1.0/modules/taxonomy/"
+>
+
+<channel rdf:about="https://academicjobsonline.org/ajo">
+<title>Academicjobsonline.org Job Listing</title>
+<link>https://academicjobsonline.org/ajo</link>
+<description>Academicjobsonline.org Job Listing</description>
+<dc:language>en-us</dc:language>
+<dc:rights>(c) Copyright 2026 AcademicJobsOnline.Org. All Rights Reserved.</dc:rights>
+<dc:date>2026-12-04T00:17:24-05:00</dc:date>
+<dc:publisher>academicjobsonline.org</dc:publisher>
+<syn:updateBase>2026-01-01T12:00:00-05:00</syn:updateBase>
+<syn:updateFrequency>1</syn:updateFrequency>
+<syn:updatePeriod>daily</syn:updatePeriod>
+<items>
+ <rdf:Seq>
+  <rdf:li rdf:resource="https://academicjobsonline.org/ajo/Duke/Psych&#x26;amp;Neuro/33600?rss" />
+  <rdf:li rdf:resource="https://academicjobsonline.org/ajo/UAlberta/Department%20of%20Computing%20Science/33593?rss" />
+  <rdf:li rdf:resource="https://academicjobsonline.org/ajo/Brookhaven%20National%20Laboratory/Physics%20Division/33592?rss" />
+  <rdf:li rdf:resource="https://academicjobsonline.org/ajo/Kyiv%20School%20of%20Economics/33576?rss" />
+  <rdf:li rdf:resource="https://academicjobsonline.org/ajo/National%20Taiwan%20University/Leung%20Center%20for%20Cosmology%20and%20Astroparticle%20Physics/33550?rss" />
+  <rdf:li rdf:resource="https://academicjobsonline.org/ajo/Oxford/Theoretical%20Physics/33548?rss" />
+  <rdf:li rdf:resource="https://academicjobsonline.org/ajo/The%20Royal%20Institute%20of%20Technology%20%28KTH%29/Theoretical%20Physics/33504?rss" />
+  <rdf:li rdf:resource="https://academicjobsonline.org/ajo/IE%20University/School%20of%20Science%20and%20Technology/33500?rss" />
+  <rdf:li rdf:resource="https://academicjobsonline.org/ajo/Duke/FacultyResearchMento/33573?rss" />
+  <rdf:li rdf:resource="https://academicjobsonline.org/ajo/TUM/School%20of%20Natural%20Sciences%2C%20Physics%20Department/33508?rss" />
+  <rdf:li rdf:resource="https://academicjobsonline.org/ajo/University%20of%20Santiago%20de%20Compostela/IGFAE%20-%20Galician%20Institute%20of%20High%20Energy%20Physics/33337?rss" />
+ </rdf:Seq>
+</items>
+</channel>
+<item rdf:about="https://academicjobsonline.org/ajo/Duke/Psych&#x26;amp;Neuro/33600?rss">
+<title>Associate in Research (short-term)</title>
+<link>https://academicjobsonline.org/ajo/Duke/Psych&#x26;amp;Neuro/33600?rss</link>
+<description>Associate in Research Neuroimmunology Lab / Dr. Staci Bilbo Department of
+   Psychology and Neuroscience
+   Dr. Staci Bilbo&#x2019;s Neuroimmunology Lab in the Department of Psychology
+   and Neuroscience at Duke University is seeking an energetic and
+   organized scientist as an Associate in Research.
+   This is a full-time, short-term position, with an appointment term of
+   approximately 6 months. This position is not eligible for Duke
+   benefits.
+   The Bilbo Lab focuses on the study of neuroimmune interactions in
+   brain development and later-life neurodegenerative processes, using
+   pre-clinical models. We collaborate with clinical research groups to
+   translate our findings to human populations. We are particularly
+   interested in the role of immune molecules in both normal and
+   disrupted brain development, based on evidence from human and animal
+   studies that immune system dysfunction or inflammation may be critical
+   in neurodevelopmental disorders, including autism, cognitive and mood
+   disorders, and neurodegeneration, much later in life. A particular
+   focus is on the resident immune cells of the brain, microglia,
+   including their development and function in response to early-life
+   inflammatory signals.
+   We use a variety of behavioral, cellular, and molecular techniques,
+   including the use of genetically modified animals and behavioral
+   testing (e.g., social behavior, cognitive testing, &#x26;
+   addiction-relevant assays); in vivo surgical techniques; slice culture
+   and in vivo imaging (time-lapse confocal); endpoint tissue collection
+   and processing (e.g., perfusion, flow cytometry, cryosectioning,
+   immunohistochemistry, ELISAs, Westerns, qPCR, genotyping); and image
+   analysis (e.g., light, confocal, and electron microscopy). More
+   information about the research program can be seen here:
+   http://bilbolab.com
+   Specific duties include assisting in animal colony maintenance,
+   keeping detailed and up-to-date records on organizational platforms
+   such as SoftMouse, preparing supplies and solutions for upcoming
+   experiments, performing a variety of experimental techniques,
+   collecting data, and training new lab members.
+   High motivation, commitment, and superb organizational skills are a
+   must, as the position requires simultaneously assisting several
+   projects. The position requires a Bachelor&#x27;s degree (Master&#x2019;s degree
+   is preferred) and basic computer skills (proficient Excel skills are
+   needed, and SPSS/statistical software knowledge is a plus). Prior
+   small animal handling experience and basic bench work proficiency are
+   also required. Preference will be given to those with prior related
+   research experience and/or an interest in future research.
+   The position is anticipated to start in January 2027 (start date
+   negotiable). This position includes the opportunity to pursue a
+   variety of research opportunities that can result in authorship on
+   academic publications. Salary is competitive and based on education
+   and experience.
+   Please include with your application: your most recent CV/Resume and
+   the names and contact information for at least 2 references.
+   Interested individuals should apply through Academic Jobs Online. Only
+   applicants who have applied through Academic Jobs Online will be
+   reviewed. Applications will be reviewed on a rolling basis. If you are
+   not able to upload your application materials, please complete your
+   application and email your materials to Meghann Koffi at
+   meghann.koffi@duke.edu to be uploaded manually.
+</description>
+<dc:creator>Duke University, Psychology and Neuroscience</dc:creator>
+<dc:date>2026-12-03T17:15:21-05:00</dc:date>
+<ads:State>North Carolina</ads:State>
+<ads:Deadline>Fri, 18 Dec 2026 23:59:59 EST</ads:Deadline>
+<ads:Univ>Duke University</ads:Univ>
+<ads:Dept>Psychology and Neuroscience</ads:Dept>
+<ads:ID>33600</ads:ID>
+<ads:Apply>https://academicjobsonline.org/ajo/jobs/33600/apply?rss</ads:Apply>
+<ads:Country>US</ads:Country>
+<ads:Zip>27708-0999</ads:Zip>
+<ads:PostDate>Thu, 03 Dec 2026 12:00:00 EST</ads:PostDate>
+<ads:Tag>AIR_BILBOJAN2026</ads:Tag>
+<ads:EndDate>Fri, 18 Dec 2026 12:00:00 EST</ads:EndDate>
+<ads:Disciplines>Neuroscience</ads:Disciplines>
+<ads:City>Durham</ads:City>
+</item>
+<item rdf:about="https://academicjobsonline.org/ajo/UAlberta/Department%20of%20Computing%20Science/33593?rss">
+<title>Tenure-Track Position in Theory</title>
+<link>https://academicjobsonline.org/ajo/UAlberta/Department%20of%20Computing%20Science/33593?rss</link>
+<description>[IMAGE]
+
+   Tenure-Track Position in Theory
+
+   Job Identification 4669
+
+   Posting Date 11/23/2026, 10:15 PM
+
+   Apply Before 01/26/2027, 05:55 AM
+
+   Job Schedule Full Time
+
+   Locations Edmonton, AB, Canada (On-site)
+
+   Category Type Faculty &#x26; Faculty ServicesAcademic
+
+   Position Type Faculty (Includes Asst. Professors, Associate
+   Professors)
+
+   College/Administrative Portfolio College of Natural And Applied
+   Sciences
+
+   Faculty/Department Science
+
+   Annual Salary Range
+
+   About the Team
+   About the Team
+   The Faculty of Science is internationally recognized for excellence in
+   research and education. Through pioneering discovery and innovation,
+   the faculty addresses global challenges across disciplines such as
+   biology, chemistry, computing science, physics, mathematics, and earth
+   sciences. Its work positions the university at the forefront of
+   technological, environmental, and scientific advancement.
+
+   Description
+
+
+   Location - This role is in person. Work primarily takes place at North
+   Campus, Edmonton.
+
+   The Department of Computing Science at the University of Alberta
+   invites applications for a tenure-track Assistant Professor position,
+   starting as early as July 1st, 2027 in the broad area of Theoretical
+   Computing Science
+   The areas of interest include but are not limited to:
+
+     * Data Structures and Algorithms;
+
+     * Streaming, Sketching, and Big Data Algorithms;
+
+     * Computational Complexity;
+
+     * Algorithmic Game Theory and Mechanism Design;
+
+     * Online Algorithms;
+
+     * Discrete Optimization;
+
+     * Theoretical Aspects of Parallel and Distributed Computing.
+
+
+
+
+   The Department of Computing Science is one of the largest and oldest
+   computing science departments in Canada. The Department has 56
+   tenured/tenure-track faculty members and 8 academic teaching staff who
+   are recognized for their excellence in research and teaching at the
+   international, national, and university level. The Department&#x27;s
+   student population involves over 400 graduate and 2400 undergraduate
+   students. The total undergraduate enrollment in Computing Science
+   courses is over 5900 in each fall or winter term. The University of
+   Alberta is home to over 44,000 students from 156 countries (divided
+   roughly as 80% undergraduate and 20% graduate students) and 600
+   postdoctoral fellows.
+
+   The University of Alberta is committed to practices that advance
+   Access, Community and Belonging (Strategic Plan for ACB) and to
+   reconciliation (Indigenous Strategic Plan). The computing science
+   department is committed to advancing ACB, and has an active EDI
+   committee. We welcome applications from all qualified persons,
+   including those with non-traditional career paths. Applicants are also
+   encouraged to discuss, in their submitted statements (see below), how
+   they will ensure access and promote community and belonging in
+   teaching and foster equity, diversity and inclusion in research.
+
+   We offer a competitive market salary. For information about the
+   responsibilities, salary, benefits, leaves, and related details, see
+   the most recent Collective Agreement for academic faculty members.
+
+
+
+
+
+
+   Responsibilities
+
+   Establish their own funded research programs, Supervise graduate
+   students, Teach graduate and undergraduate courses
+
+
+
+
+   Qualifications
+
+   The successful candidates must hold a Ph.D. (or equivalent) degree,
+   whose primary focus is in Theoretical Computing Science by the
+   appointment date. They are expected to have demonstrated research
+   potential evidenced by publications in top venues (conferences or
+   journals) within the target areas. They should also have strong
+   communication skills and demonstrate commitment to highly effective
+   graduate and undergraduate teaching. They will be expected to
+   establish their own funded research programs, supervise graduate
+   students, and teach graduate and undergraduate courses. Strong
+   potential for productive interactions with other researchers in the
+   Department and in other disciplines at the University of Alberta will
+   be considered an asset.
+
+
+   Application Instructions:
+
+   Click &#x22;Apply Now&#x22; to submit the following documents:
+
+     * A full curriculum vitae.
+
+     * A 2-3 page research statement which must
+
+         *  highlight contributions to their field of research,
+
+         * present an overview of their planned research program for ~5
+           years after initial appointment,
+
+         * describe how the candidate will interact, collaborate with,
+           and complement other researchers at the University of Alberta.
+
+     * A 1-2 page teaching statement including their experience and
+       interests.
+
+     * A description of their plans for helping to reduce inequities,
+       remove barriers to access, and cultivate a sense of belonging in
+       their teaching, research, mentorship, and service. This could be
+       done in a separate 1-2 page statement, or throughout the
+       application.
+
+     * One recent peer-reviewed published contribution to their field of
+       research, that best exemplifies their research.
+
+     * A cover letter.
+
+     * We also require three confidential letters of reference. Please
+       arrange to have these letters sent directly by your referee to
+       cs.ea@ualberta.ca, noting your application.
+
+
+
+
+   Complete applications and all reference letters must be received by
+   January 12, 2027, for full consideration. Interviewees will have the
+   opportunity to express the need for any accommodations, e.g., related
+   to one&#x27;s mobility, dietary restrictions, child care, etc. For further
+   information, please email Britta Nielsen, the Department Chair&#x27;s
+   Executive Assistant, at cs.ea@ualberta.ca (using &#x201C;Theory Faculty
+   Position 2027&#x201D; as the email&#x27;s subject). All qualified candidates are
+   encouraged to apply; however, Canadians and permanent residents will
+   be given priority. If suitable Canadian citizens or permanent
+   residents cannot be found, other individuals will be considered. We
+   thank all applicants for their interest; however, only those
+   individuals selected for an interview will be contacted.
+
+
+
+   The successful candidate will be offered a tenure-track appointment at
+   the rank of Assistant Professor, including a comprehensive benefits
+   package.
+
+   The terms and conditions of this appointment are governed by Schedule
+   A of the collective agreement between the Board of Governors of the
+   University of Alberta and the Association of Academic Staff of the
+   University of Alberta.
+
+
+
+
+
+   To apply, visit
+   https://iaejup.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/UOA-Careers/job/4669
+
+
+
+
+
+
+
+
+   [IMAGE]
+   Copyright &#xA9;2025 Jobelephant.com Inc. All rights reserved.
+
+   Posted by the FREE value-added recruitment advertising agency
+
+   je-43aae45c265b40c2b8a8039f0471cbe8
+</description>
+<dc:creator>University of Alberta, Department of Computing Science</dc:creator>
+<dc:date>2026-12-03T12:29:50-05:00</dc:date>
+<ads:PostDate>Thu, 03 Dec 2026 12:00:00 EST</ads:PostDate>
+<ads:EndDate>Fri, 03 Dec 2027 12:00:00 EST</ads:EndDate>
+<ads:Tag>TTPT</ads:Tag>
+<ads:Disciplines>Computer Science</ads:Disciplines>
+<ads:City>Edmonton</ads:City>
+<ads:Dept>Department of Computing Science</ads:Dept>
+<ads:State>Alberta</ads:State>
+<ads:Univ>University of Alberta</ads:Univ>
+<ads:Deadline>Mon, 25 Jan 2027 23:59:59 EST</ads:Deadline>
+<ads:ID>33593</ads:ID>
+<ads:Apply></ads:Apply>
+<ads:Country>CA</ads:Country>
+<ads:Zip>T6G2E8</ads:Zip>
+</item>
+<item rdf:about="https://academicjobsonline.org/ajo/Brookhaven%20National%20Laboratory/Physics%20Division/33592?rss">
+<title>Postdoctoral Research Associate (HET/QIS)</title>
+<link>https://academicjobsonline.org/ajo/Brookhaven%20National%20Laboratory/Physics%20Division/33592?rss</link>
+<description>The High Energy Theory Group (HET) has active programs in many areas of theoretical particle physics.  There are strong efforts in neutrino physics, Beyond Standard Model phenomenology, precision calculations for the LHC, and intensity frontier &#x26;amp; lattice gauge theory. This position will be related to research of &#8220;Quantum Information Signatures at Colliders&#8221; one of eight recently awarded Department of Energy &#8220;Quantum Outposts on the Energy &#x26;amp; Intensity Frontiers&#8221; projects.
+
+ 
+
+The successful applicant&#8217;s research will focus on developing theoretical frameworks, including modern effective field theory methods, to characterize quantum information in particle production, radiation, and hadronization. Research directions will include quantum correlations and entanglement in high-energy collisions; the effects of Quantum chromodynamics and electroweak radiation, hadronization, and unresolved degrees of freedom on quantum coherence; and the development of new observables and analysis methods for precision tests of the Standard Model and searches for new physics. Applications will include the Large Hadron Collider and future colliders, including the Future Circular Collider.
+
+ 
+
+This position requires a Ph.D. in Theoretical Elementary Particle Physics or Nuclear Physics within the last five years. The chosen candidate will be hired for an initial term of two years, with a third year possible based on available funding and performance. Please submit your curriculum vitae through &#8220;BNL Careers,&#8221; &#x26;amp; arrange for three letters of recommendation (electronic links will be sent to those chosen upon submission of your application). 
+
+ 
+
+A review of the applicants will start on December 1, 2026, &#x26;amp; continue until the position is filled. The successful candidate will work under the direction of Robert Szafron, BNL Scientist, and under the supervision of Sally Dawson, Group Leader of the BNL High Energy Theory Group.
+
+ 
+
+Essential Duties and Responsibilities:
+
+
+-Develop and apply quantum information methods and effective field theory techniques to collider physics, including quantum correlations, entanglement, decoherence, and new observables, in collaboration with researchers across BNL, other national laboratories, and universities.
+
+-Demonstrated commitment to working safely, acting ethically, and taking personal accountability for operational excellence.
+ 
+
+Required Knowledge, Skills, and Abilities:
+
+
+-Ph.D. degree in high energy theory or nuclear physics theory (candidates must have completed all degree requirements by the commencement of employment).
+
+-Familiarity with modern methods for precision calculations in quantum field theory and effective field theories.
+
+-Strong knowledge of collider phenomenology with emphasis on Quantum Information Science applications.
+
+
+Preferred Knowledge, Skills, and Abilities:
+
+
+-Research experience in quantum information science and its applications to particle physics including quantum-state reconstruction and open quantum systems.
+
+-Machine learning
+
+-Experience applying effective field theories, factorization methods, or resummation techniques to collider observables.
+
+-Experience with higher-order perturbative calculations in quantum chromodynamics or electroweak theory.
+
+-Proficiency in analytical and numerical methods, scientific programming, or computational tools used in theoretical particle physics.
+
+-Experience in phenomenology beyond the Standard Model, including the development of collider observables and analysis methods for new-physics searches.
+
+-Demonstrated ability to conduct independent research and collaborate effectively across research groups and disciplines.
+
+
+Environmental, Health &#x26;amp; Safety Requirements: 
+
+
+-Demonstrated commitment to working safely, acting ethically, and taking personal accountability for operational excellence.
+
+
+OTHER INFORMATION: (add if applicable) 
+
+-The chosen candidate will be hired for an initial term of two years, with a third year possible based on available funding and performance.
+
+-Starting date is flexible: from March 1, 2027, to October 30, 2027.
+
+-While the successful candidate is expected to be based at BNL, the position may require domestic and international travel.
+
+-Review of applications will begin immediately as of December 01, 2026.
+
+-BNL policy requires that eligible candidates for Research Associate appointments have no more than a combined total of 5 years of relevant post-Ph.D. experience in postdoctoral and/or R&#x26;amp;D positions. Time associated with family planning, military service, illness, or other life-changing events is excluded.
+
+-In your electronic application submission to &#8220;BNL Careers&#8221;, please include (in one pdf document) a cover letter, curriculum vitae, publication list, &#x26;amp; a brief description of research interests. After electronic submission of application, applicants should arrange for at least three letters of recommendation to be sent electronically.
+
+-Brookhaven National Laboratory is committed to providing fair, equitable and competitive compensation. The full salary range for this position is $80800 - $84000 / year. Salary offers will be commensurate with the final candidate&#8217;s qualification, education and experience and considered with the internal peer group.
+
+-Brookhaven Laboratory is committed to providing fair, equitable, and competitive compensation.</description>
+<dc:creator>Brookhaven National Laboratory, Physics Division</dc:creator>
+<dc:date>2026-12-03T11:38:44-05:00</dc:date>
+<ads:EndDate>Sun, 28 Feb 2027 12:00:00 EST</ads:EndDate>
+<ads:Tag>PRA</ads:Tag>
+<ads:PostDate>Thu, 03 Dec 2026 12:00:00 EST</ads:PostDate>
+<ads:City>Upton</ads:City>
+<ads:Disciplines>Physics</ads:Disciplines>
+<ads:Dept>Physics Division</ads:Dept>
+<ads:State>New York</ads:State>
+<ads:Univ>Brookhaven National Laboratory</ads:Univ>
+<ads:Deadline></ads:Deadline>
+<ads:Country>US</ads:Country>
+<ads:Zip>11973</ads:Zip>
+<ads:ID>33592</ads:ID>
+<ads:Apply></ads:Apply>
+</item>
+<item rdf:about="https://academicjobsonline.org/ajo/Kyiv%20School%20of%20Economics/33576?rss">
+<title>Professor (Tenure Track) in Mathematics or Mathematical Physics</title>
+<link>https://academicjobsonline.org/ajo/Kyiv%20School%20of%20Economics/33576?rss</link>
+<description>The Department of Mathematics at the Kyiv School of Economics plans to appoint a faculty member at the Assistant, Associate, or Full Professor level in Mathematics or Mathematical Physics, with appointment beginning in 2027. Candidates must hold a PhD in mathematics or a closely related field.
+
+The newly appointed faculty member will play a leading role in developing the Department&#8217;s research and educational environment and fostering collaborations with the global research community. His/her responsibilities will include conducting research, supervising graduate students, teaching, and mentoring undergraduate students. The teaching workload is approximately 50%, corresponding to three lecture courses per academic year. This includes teaching both undergraduate and graduate courses, as well as leading graduate student seminars.
+
+Hours: Full time
+
+Contract type: Tenure-track contract. 
+
+Salary: Individual salary setting. 
+
+Location: KSE Campus, 19 Obolonska Naberezhna, Kyiv, Ukraine. 
+
+Funding partner: This post is supported by the Simons Foundation.
+
+How to apply: Candidates should submit the following as PDF documents to the address mathpositions@kse.org.ua:
+Cover letter Curriculum vitae (up to 3 pages) List of publications Research statement (up to 5 pages) (Optional) Teaching statement Names, affiliations, and email addresses of two or three academics who could provide references for the candidate upon request.
+
+The application deadline is February 14, 2027. When submitting an application, please write &#8216;Application for a Faculty Position in Mathematics or Mathematical Physics&#8217; as the subject of your email.</description>
+<dc:creator>Kyiv School of Economics</dc:creator>
+<dc:date>2026-12-02T04:59:33-05:00</dc:date>
+<ads:Disciplines>Mathematics; Mathematical Physics</ads:Disciplines>
+<ads:City>Kyiv</ads:City>
+<ads:PostDate>Wed, 02 Dec 2026 12:00:00 EST</ads:PostDate>
+<ads:EndDate>Sun, 14 Feb 2027 12:00:00 EST</ads:EndDate>
+<ads:Tag>PROFESSORINMATHEMATICSORMATHEMATICALPHYS</ads:Tag>
+<ads:Apply></ads:Apply>
+<ads:ID>33576</ads:ID>
+<ads:Zip>04219</ads:Zip>
+<ads:Country>UA</ads:Country>
+<ads:Dept></ads:Dept>
+<ads:Univ>Kyiv School of Economics</ads:Univ>
+<ads:Deadline>Sun, 14 Feb 2027 06:59:59 EST</ads:Deadline>
+<ads:State>Ukraine</ads:State>
+</item>
+<item rdf:about="https://academicjobsonline.org/ajo/National%20Taiwan%20University/Leung%20Center%20for%20Cosmology%20and%20Astroparticle%20Physics/33550?rss">
+<title>National Taiwan University, Leung Center for Cosmology and Astroparticle Physics</title>
+<link>https://academicjobsonline.org/ajo/National%20Taiwan%20University/Leung%20Center%20for%20Cosmology%20and%20Astroparticle%20Physics/33550?rss</link>
+<description> The Leung Center for Cosmology and Particle Astrophysics (LeCosPA) in
+   Taiwan invites applications for several postdoctoral positions
+   starting in the fall of 2027. We are looking for researchers with a
+   strong track record in any area of cosmology, astroparticle physics
+   and theoretical high-energy physics. The positions will be under the
+   supervision of Prof. Daniel Baumann, but the successful applicants
+   will be free to pursue their own research programs and collaborate
+   with any of the faculty, postdocs and students in the group. Other
+   local faculty include Miranda Cheng, Yu-tin Huang, Ue-Li Pen, and
+   Chia-Hsien Shen.
+   The position is part of the newly established Max Planck-IAS-NTU
+   Center for Particle Physics, Cosmology and Geometry. The role
+   therefore offers the exciting opportunity of scientific collaborations
+   with our partners at the Institute for Advanced Study (IAS) in
+   Princeton, USA, and the Max Planck Institute for Physics (MPP) in
+   Garching, Germany.
+   Applications received before Dec 18, 2026 will receive full
+   consideration.
+
+
+
+
+   About the Max Planck-IAS-NTU Center
+
+   The Max Planck-IAS-NTU Center (MPC) is new interdisciplinary
+   initiative of the Max Planck Society (MPG) in Germany, the Institute
+   for Advanced Study (IAS) in Princeton, USA, and the National Taiwan
+   University (NTU) in Taipei, Taiwan. The Center aims to create an
+   interdisciplinary research hub, uniting experts in mathematics,
+   particle physics, and cosmology to develop a novel framework for
+   describing the universe at all scales. The initial funding period
+   covers five years. The MPC is co-directed by Nima Arkani-Hamed (IAS),
+   Johannes Henn (MPP), and Daniel Baumann (NTU). More information can be
+   found here.
+
+
+   About LeCosPA
+
+   LeCosPA is a research center at National Taiwan University (NTU). It
+   was founded in 2007 with the generous support of Chee-Chun Leung
+   (Quanta Computers Inc.). In 2018, LeCosPA moved into its current home
+   in the Cosmology Hall on the NTU campus. Members of LeCosPA study a
+   wide range of topics, from the initial conditions of the Big Bang to
+   the formation of the large-scale structure in the late universe (and
+   many things in between). The center contains both groups focussing on
+   theoretical research and groups performing experiments (observations).
+   More information on LeCosPA&#x2019;s research priority areas can be found on
+   the center&#x27;s website.
+</description>
+<dc:creator>National Taiwan University, Leung Center for Cosmology and Astroparticle Physics</dc:creator>
+<dc:date>2026-11-28T00:37:14-05:00</dc:date>
+<ads:Tag>POSTDOC</ads:Tag>
+<ads:EndDate>Fri, 28 May 2027 12:00:00 EDT</ads:EndDate>
+<ads:PostDate>Sat, 28 Nov 2026 12:00:00 EST</ads:PostDate>
+<ads:City></ads:City>
+<ads:Disciplines>Cosmology and Astroparticle Physics; Theoretical Physics</ads:Disciplines>
+<ads:State>Taipei</ads:State>
+<ads:Deadline>Fri, 18 Dec 2026 23:59:59 EST</ads:Deadline>
+<ads:Univ>National Taiwan University</ads:Univ>
+<ads:Dept>Leung Center for Cosmology and Astroparticle Physics</ads:Dept>
+<ads:Country>TW</ads:Country>
+<ads:Zip></ads:Zip>
+<ads:ID>33550</ads:ID>
+<ads:Apply>https://academicjobsonline.org/ajo/jobs/33550/apply?rss</ads:Apply>
+</item>
+<item rdf:about="https://academicjobsonline.org/ajo/Oxford/Theoretical%20Physics/33548?rss">
+<title>Postdoctoral Research Assistant in Theoretical Particle Physics</title>
+<link>https://academicjobsonline.org/ajo/Oxford/Theoretical%20Physics/33548?rss</link>
+<description>The Department of Physics invites applications for a Postdoctoral Research Associate to join its research group in theoretical particle physics.
+ 
+The post holder will conduct research in one or more areas of Beyond the Standard Model (BSM) physics, cosmology and astroparticle physics, or string phenomenology. Possible research directions include axions and other new light particles, dark matter, cosmological scenarios arising from string compactifications, topological and non-topological defects, dynamics of phase transitions, neutrino physics, and the phenomenology of strongly interacting theories.
+ 
+The postholder will work closely with academic staff, postdoctoral researchers and PhD students, contributing to collaborative research projects while developing their own research interests and external collaborations. They will also provide guidance to junior researchers and may have opportunities to contribute to undergraduate and postgraduate teaching.
+ 
+Applicants should hold, or be close to obtaining a PhD/DPhil in Theoretical Physics or a relevant field Previous experience of contributing to publications/presentations will be expected, as will excellent communication skills, including the ability to write for publication, present research proposals and results, and represent the research group at meetings.
+ 
+For further information about the role please contact Prof. Edward Hardy,  edward.hardy@physics.ox.ac.uk
+ 
+This is a full-time post, fixed term for 2 years with the possibility of extension to a 3rd year subject to funding
+.
+The closing date for applications is noon, GMT on Monday, 4 January 2027
+ 
+Your application will be judged solely on the basis of how you demonstrate that you meet the selection criteria stated in the job description.
+As part of your application, you will be asked to upload a CV (including a list of publications) and a supporting statement describing research interests and plans (2 pages max). The supporting statement must explain how you meet each of the selection criteria for the post using examples of your skills and experience.  This may include experience gained in employment, education, or during career breaks (such as time out to care for dependants).  Applicant must arrange to have at least two, maximum three, supporting reference letters sent to  tp-recruitment@physics.ox.ac.uk before the deadline.</description>
+<dc:creator>University of Oxford, Theoretical Physics</dc:creator>
+<dc:date>2026-11-27T05:42:05-05:00</dc:date>
+<ads:Tag>POSTDOCTORALRESEARCHER</ads:Tag>
+<ads:EndDate>Thu, 27 May 2027 12:00:00 EDT</ads:EndDate>
+<ads:PostDate>Fri, 27 Nov 2026 12:00:00 EST</ads:PostDate>
+<ads:City>Oxford</ads:City>
+<ads:Disciplines>Theoretical Physics</ads:Disciplines>
+<ads:Univ>University of Oxford</ads:Univ>
+<ads:Deadline>Mon, 04 Jan 2027 23:59:59 EST</ads:Deadline>
+<ads:State>Oxfordshire</ads:State>
+<ads:Dept>Theoretical Physics</ads:Dept>
+<ads:Zip>OX1</ads:Zip>
+<ads:Country>GB</ads:Country>
+<ads:Apply></ads:Apply>
+<ads:ID>33548</ads:ID>
+</item>
+<item rdf:about="https://academicjobsonline.org/ajo/The%20Royal%20Institute%20of%20Technology%20%28KTH%29/Theoretical%20Physics/33504?rss">
+<title>Postdoctoral Resarcher KTH Stockholm</title>
+<link>https://academicjobsonline.org/ajo/The%20Royal%20Institute%20of%20Technology%20%28KTH%29/Theoretical%20Physics/33504?rss</link>
+<description>Egor Babaev&#8217;s group at KTH Royal Institute of Technology anticipates postdoctoral openings in Condensed Matter Theory. Applicants with backgrounds in ultracold atoms or mathematical physics will also be considered.</description>
+<dc:creator>The Royal Institute of Technology (KTH), Theoretical Physics</dc:creator>
+<dc:date>2026-11-22T12:29:18-05:00</dc:date>
+<ads:Zip>10691</ads:Zip>
+<ads:Country>SE</ads:Country>
+<ads:Apply>https://academicjobsonline.org/ajo/jobs/33504/apply?rss</ads:Apply>
+<ads:ID>33504</ads:ID>
+<ads:Univ>The Royal Institute of Technology (KTH)</ads:Univ>
+<ads:Deadline>Tue, 29 Dec 2026 23:59:59 EST</ads:Deadline>
+<ads:State>Stockholm</ads:State>
+<ads:Dept>Theoretical Physics</ads:Dept>
+<ads:City>Stockholm</ads:City>
+<ads:Disciplines>Physics</ads:Disciplines>
+<ads:Tag>POSTDOC</ads:Tag>
+<ads:EndDate>Mon, 05 Apr 2027 12:00:00 EDT</ads:EndDate>
+<ads:PostDate>Sun, 22 Nov 2026 12:00:00 EST</ads:PostDate>
+</item>
+<item rdf:about="https://academicjobsonline.org/ajo/IE%20University/School%20of%20Science%20and%20Technology/33500?rss">
+<title>Postdoctoral Researcher in AI and HPC Engineering</title>
+<link>https://academicjobsonline.org/ajo/IE%20University/School%20of%20Science%20and%20Technology/33500?rss</link>
+<description>   IE University&#xB4;s School of Science and Technology invites applications
+   for a funded postdoctoral position in artificial intelligence and
+   high-performance computing (AI-HPC) engineering, focused on coupling
+   AI methods with simulation and data analysis in scientific workflows.
+   The successful candidate will conduct applied research on the
+   abstractions, middleware, and software systems that enable researchers
+   to combine AI models with heterogeneous computing resources in
+   reliable, scalable, and reusable ways.
+
+   The postdoc will work under the academic supervision and research
+   direction of Prof. Julio Lumbreras, Vice-Dean of Faculty and Research
+   and Prof. Matteo Turilli, who also serves as Chief Lab Officer.
+   Faculty partners will provide use cases, domain requirements, and
+   application expertise, while the postdoc identifies the computing
+   challenges and develops reusable solutions that add value across
+   several projects.
+
+   The role offers the chance to shape a coherent research program in
+   AI-HPC system engineering, contribute original research, publish in
+   relevant venues, and build an independent research profile through
+   software, publications, and interdisciplinary collaboration.
+
+   Research focus
+
+   The research will explore how AI training and inference can be coupled
+   with simulation and data analysis in adaptive scientific workflows.
+   Topics may include how AI-driven decisions steer simulations, how
+   simulation outputs inform model updates, and how coupled components
+   exchange data and adapt resource use during execution. The postdoc
+   will develop and evaluate abstractions and middleware for reliable and
+   efficient execution on HPC infrastructures, from campus clusters to
+   national federations of HPC machines and, where relevant, European
+   exascale infrastructures.
+
+   Potential topics include adaptive and ML-driven scientific workflows,
+   coordination of heterogeneous tasks and persistent services, dynamic
+   scheduling and resource management for non-deterministic workloads,
+   resource affinity, performance tracing, modeling and reproducibility,
+   and tools that support scientific and AI engineering experiments at
+   scale. Project selection will balance scientific relevance,
+   feasibility, original systems contribution, and the postdoc&#x2019;s
+   interests.
+
+   Responsibilities
+
+     * Formulate research questions with faculty collaborators and
+       translate requirements into testable systems hypotheses.
+
+     * Design, implement, and evaluate abstractions, runtime mechanisms,
+       or middleware for AI-HPC scientific workflows.
+
+     * Develop reproducible experiments and benchmarks to assess
+       performance, scalability, reliability, and scientific capability.
+
+     * Lead and contribute to peer-reviewed publications, and release
+       documented research software and experimental artifacts where
+       appropriate.
+
+     * Support adoption of research outputs through collaboration,
+       documentation, and occasional technical workshops.
+
+     * Contribute to research proposals, mentoring, and planning of IE
+       computing resources where aligned with the program.
+
+   Research computing support
+
+     * Alongside the research programme, the postdoc will provide
+       technical leadership for agreed research computing support
+       activities directly related to faculty research. These activities
+       will be carried out in coordination with the IE Laboratories team,
+       relevant infrastructure providers, the academic supervisor, and
+       the Vice Dean of Faculty and Research.
+
+     * Responsibilities in this area may include maintaining research
+       software environments, libraries, containers, and deployment
+       scripts; coordinating approved user access, resource allocations,
+       and job configurations; monitoring cluster and GPU utilization;
+       diagnosing research software and workload problems; and escalating
+       infrastructure issues to IT or the relevant provider. The postdoc
+       will also maintain technical documentation and provide focused
+       onboarding for researchers.
+
+     * To protect the research focus of the role, the time allocation is
+       80% AI-HPC research and 20% research computing support. This
+       allocation will be reviewed after the first three months and
+       quarterly thereafter. Core security, backups, networking, hardware
+       maintenance, and urgent outage response are outside this role.
+
+   Qualifications
+   Essential
+
+     * A PhD in computer science, computational science, computer
+       engineering, or a related discipline, completed by the appointment
+       start date.
+
+     * Research experience in parallel or distributed computing,
+       scientific workflows, runtime systems, middleware, or systems for
+       AI and machine learning.
+
+     * Strong programming skills and experience developing research
+       software, including version control, testing, and documentation.
+
+     * Practical experience with Linux-based HPC or GPU computing
+       environments, including software environments, job schedulers, and
+       resource usage.
+
+     * Ability to design rigorous computational experiments and explain
+       original research contributions through publications, software, or
+       other outputs.
+
+     * Ability to work independently and collaborate across disciplines,
+       with effective written and spoken English.
+
+   Desirable
+
+   Experience with Python and at least one systems programming language,
+   workflow or task execution frameworks, performance analysis,
+   integration of machine learning with simulation and data analysis,
+   open-source software, and collaboration with domain researchers will
+   be valued. Candidates are not expected to have experience with every
+   listed technology or application domain.
+
+   Research environment and development
+
+   The position connects computing-systems research with faculty projects
+   across the School of Science and Technology. The postdoc and academic
+   supervisor will agree on a focused research and development plan that
+   includes regular mentoring, opportunities to lead publications,
+   software contributions, and grant proposals. Protected time will be
+   provided to develop the postdoc&#x2019;s own research direction within the
+   program, and success will be assessed based on research quality,
+   software contributions, and impact on collaborating projects.
+
+   Appointment details
+
+   Location and working arrangements: IE Tower, Paseo de la Castellana
+   259, Madrid, Spain; on-site.
+
+   Employment basis and duration: Two years, with a path to
+   stabilization.
+
+   Expected start date: January 2027.
+
+   Application instructions
+
+   Create your dossier at Interfolio and apply by 10 December 2026 at:
+   https://apply.interfolio.com/197800
+
+   Submit a CV, a cover letter of up to two pages describing your
+   research interests and fit with the position, and one representative
+   research output. This may be a paper or a software contribution
+   accompanied by a short explanation of your role. Include links to
+   relevant software where available and contact details for three
+   referees; confidential references will be requested for shortlisted
+   candidates.
+
+   Research inquiries: Prof. Matteo Turilli, matteo.turilli@ie.edu; Prof.
+   Julio Lumbres Martin,Vice-Dean of Research, julio.lumbres@ie.edu
+
+   IE University welcomes applications from qualified candidates of all
+   backgrounds. Selection will consider research potential, software and
+   experimental skills, and the ability to collaborate across
+   disciplines.
+</description>
+<dc:creator>IE University, School of Science and Technology</dc:creator>
+<dc:date>2026-11-20T12:41:16-05:00</dc:date>
+<ads:Dept>School of Science and Technology</ads:Dept>
+<ads:Deadline>Thu, 10 Dec 2026 23:59:59 EST</ads:Deadline>
+<ads:Univ>IE University</ads:Univ>
+<ads:State>Madrid</ads:State>
+<ads:Zip>28046</ads:Zip>
+<ads:Country>ES</ads:Country>
+<ads:Apply></ads:Apply>
+<ads:ID>33500</ads:ID>
+<ads:EndDate>Thu, 10 Dec 2026 12:00:00 EST</ads:EndDate>
+<ads:Tag>POSTDOC</ads:Tag>
+<ads:PostDate>Fri, 20 Nov 2026 12:00:00 EST</ads:PostDate>
+<ads:City>Madrid</ads:City>
+<ads:Disciplines>Computer Science and Engineering; Computer Science</ads:Disciplines>
+</item>
+<item rdf:about="https://academicjobsonline.org/ajo/Duke/FacultyResearchMento/33573?rss">
+<title>&#xE2;&#x80;&#x8B;&#xE2;&#x80;&#x8B;Assistant/Associate/Full Professor&#xE2;&#x80;&#x8B;</title>
+<link>https://academicjobsonline.org/ajo/Duke/FacultyResearchMento/33573?rss</link>
+<description>The Pratt School of Engineering at Duke University invites applications for three tenure-track or tenured faculty positions in AI Engineering. Faculty joining through this cluster hire will help shape the Institute for AI Engineering and launch Duke&#8217;s newly approved BSE program in AI Engineering. Preference will be given to candidates at the Assistant Professor level, while exceptional candidates may be considered at the Associate or Full Professor level. We particularly welcome research that advances AI methods and translates them into systems that address consequential engineering and scientific challenges. Areas of interest include the broad scope of AI methods for engineering and science; AI infrastructure; and reliable, responsible, and human-centered AI. Primary appointments and tenure homes will be in one of the four departments of Duke&#8217;s Pratt School of Engineering: Biomedical Engineering; Civil and Environmental Engineering; Electrical and Computer Engineering; or Mechanical Engineering and Materials Science, with a joint appointment in the Institute. 
+
+Successful candidates will establish or sustain an independent research program, pursue external support appropriate to their field, and build research collaborations across Duke. They will participate in departmental, school, university, and professional service. They will teach and mentor both in AI Engineering and in their home departments. 
+
+Duke University and the Pratt School of Engineering are strongly committed to advancing inclusive excellence throughout our research, teaching, and service activities. Duke aspires to create a community built on collaboration, innovation, creativity, and belonging. Our collective success depends on the robust exchange of ideas&#8212;an exchange that is best when the rich diversity of our perspectives, backgrounds, and experiences flourishes. To achieve this exchange, it is essential that all members of the community feel secure and welcome, that the contributions of all individuals are respected, and that all voices are heard. All members of our community have a responsibility to uphold these values. 
+
+Applicants should have an earned doctorate in engineering, computer science, or a related field by the appointment start date, targeted as July 1, 2027. Candidates should demonstrate exceptional research accomplishments and promise commensurate with the proposed rank and a commitment to teaching, mentorship, and interdisciplinary collaboration. 
+
+Interested candidates should submit a cover letter that identifies a potential departmental home, a curriculum vitae, a research statement, a teaching and mentoring statement, and the names and contact information of three to five references through Academic Jobs Online ([application link]). The research statement should be no more than three pages and describe past accomplishments, future plans, and relevant experience in community building and outreach. The teaching and mentoring statement should be no more than three pages and describe teaching philosophy, experience, future plans, vision for teaching AI to engineers, and relevant experience supporting community building and outreach. Letters will be requested after the first round of application evaluations.
+
+Review of applications will begin on January 8, 2027. Applications received by January 8, 2027, will receive priority attention. All applications received past this date will be considered until the positions are filled.  
+
+For any questions, please contact the search committee chair at aiengineering-facultysearch@duke.edu</description>
+<dc:creator>Duke University, Office of the Dean, Pratt School of Engineering</dc:creator>
+<dc:date>2026-12-01T15:36:25-05:00</dc:date>
+<ads:Zip>27701</ads:Zip>
+<ads:Country>US</ads:Country>
+<ads:Apply>https://academicjobsonline.org/ajo/jobs/33573/apply?rss</ads:Apply>
+<ads:ID>33573</ads:ID>
+<ads:Deadline>Fri, 08 Jan 2027 23:59:59 EST</ads:Deadline>
+<ads:Univ>Duke University</ads:Univ>
+<ads:State>North Carolina</ads:State>
+<ads:Dept>Office of the Dean, Pratt School of Engineering</ads:Dept>
+<ads:City>Durham</ads:City>
+<ads:Disciplines>Artificial Intelligence</ads:Disciplines>
+<ads:Tag>AI_CHEN</ads:Tag>
+<ads:EndDate>Wed, 30 Jun 2027 12:00:00 EDT</ads:EndDate>
+<ads:PostDate>Tue, 01 Dec 2026 12:00:00 EST</ads:PostDate>
+</item>
+<item rdf:about="https://academicjobsonline.org/ajo/TUM/School%20of%20Natural%20Sciences%2C%20Physics%20Department/33508?rss">
+<title>Postdoctoral Positions in Theoretical Particle Physics and Particle Cosmology</title>
+<link>https://academicjobsonline.org/ajo/TUM/School%20of%20Natural%20Sciences%2C%20Physics%20Department/33508?rss</link>
+<description>The Theoretical High-Energy Particle Physics Group at the Physics Department of the Technical University Munich (TUM) plans to make several appointments (salary scale TvL E13) at the postdoctoral level. The appointments are usually for two years starting in the Fall of 2027. They may be extended subject to funding. We seek candidates with a strong track record in the following areas (associated with the research group leaders as given):
+
+- Early Universe, quantum field theory (B. Garbrecht)
+
+- Dark matter and neutrino phenomenology (A. Ibarra)
+
+- High-energy phenomenology, QCD at colliders, formal aspects of Scattering Amplitudes (L. Tancredi)
+
+
+The Theoretical High-Energy Particle Physics Group at TUM currently consists of Prof. Beneke, Prof. Buras, Prof. Garbrecht, Dr. Garny, Prof. Ibarra, Prof. Tancredi and Prof. Weiler, and a significant number of postdoctoral fellows, PhD and master students. The interests of the group over a wide range of topics in particle physics phenomenology and field theory (theoretical collider physics and LHC phenomenology, scattering amplitudes, flavour and top quark physics, CP violation, strong interactions, extensions of the standard model, neutrinos), and in physics of the early Universe and cosmology (dark matter, baryo- and leptogenesis, inflation, CMB and structure formation). The vicinity of the TUM Institute for Advanced Study, the Max-Planck Institutes for Physics, and for Astrophysics, and in particular of the cluster of excellence &#x22;ORIGINS&#x22; and the Munich Institute for Astro-, Particle and BioPhysics (MIAPbP), provides a stimulating environment for research.
+
+Applicants should provide a curriculum vitae, a list of publications, and a brief description of their research interests before January 7th, 2027. In addition, the applicant should arrange to have three letters of recommendation to be submitted through the Academic Jobs Online website.</description>
+<dc:creator>Technische Universit&#xC3;&#xA4;t M&#xC3;&#xBC;nchen, School of Natural Sciences, Physics Department</dc:creator>
+<dc:date>2026-11-23T09:14:39-05:00</dc:date>
+<ads:Dept>School of Natural Sciences, Physics Department</ads:Dept>
+<ads:Deadline>Thu, 07 Jan 2027 17:59:59 EST</ads:Deadline>
+<ads:Univ>Technische Universit&#xC3;&#xA4;t M&#xC3;&#xBC;nchen</ads:Univ>
+<ads:State>Bavaria</ads:State>
+<ads:Apply>https://academicjobsonline.org/ajo/jobs/33508/apply?rss</ads:Apply>
+<ads:ID>33508</ads:ID>
+<ads:Zip>85748</ads:Zip>
+<ads:Country>DE</ads:Country>
+<ads:PostDate>Mon, 23 Nov 2026 12:00:00 EST</ads:PostDate>
+<ads:EndDate>Sun, 23 May 2027 12:00:00 EDT</ads:EndDate>
+<ads:Tag>POSTDOC</ads:Tag>
+<ads:Disciplines>Cosmology; High Energy Physics; Particle and Astroparticle Phenomenology</ads:Disciplines>
+<ads:City>Garching</ads:City>
+</item>
+<item rdf:about="https://academicjobsonline.org/ajo/University%20of%20Santiago%20de%20Compostela/IGFAE%20-%20Galician%20Institute%20of%20High%20Energy%20Physics/33337?rss">
+<title>&#8220;Ram&#xC3;&#xB3;n y Cajal&#8221; Tenure-Track Positions</title>
+<link>https://academicjobsonline.org/ajo/University%20of%20Santiago%20de%20Compostela/IGFAE%20-%20Galician%20Institute%20of%20High%20Energy%20Physics/33337?rss</link>
+<description> Job description: The Galician Institute of High Energy Physics (IGFAE)
+   at the University of Santiago de Compostela (USC) invites outstanding
+   researchers to apply for the 2026 &#x201C;Ram&#xF3;n y Cajal&#x201D; tenure-track
+   positions, funded by the Spanish State Research Agency (Agencia
+   Estatal de Investigaci&#xF3;n, AEI) and the Ministry of Science, Innovation
+   and Universities. These positions offer a clear pathway to a permanent
+   position at USC after the initial 5-year contract.
+   Official call:
+   https://www.aei.gob.es/convocatorias/buscador-convocatorias/ayudas-contratos-ramon-cajal-ryc-2026
+   Applications are evaluated independently of the prospective host
+   institution. Subject to agreement with the University of Santiago de
+   Compostela, IGFAE expects to host two or more successful candidates.
+   What the position offers
+
+     * A permanent position after the AEI-funded period: a 5-year
+       research contract funded by the AEI, followed by a permanent
+       position at USC, subject to a positive evaluation of the
+       researcher&#x2019;s performance.
+
+     * A gross annual salary of &#x20AC;40,000 funded by the Spanish government,
+       plus additional IGFAE benefits, which will be discussed with
+       successful candidates.
+
+     * Research funding of at least &#x20AC;200,000 in direct costs (amount set
+       by the applicant), which can cover personnel, travel and other
+       research expenses.
+
+     * Additional benefits for researchers who obtain an ERC grant, or
+       whose ERC application receives a high score.
+
+   Eligibility Applicants must have been awarded their PhD between 1
+   January 2013 and 31 December 2024. Extensions to this period are
+   possible in justified cases (see the official call).
+   Selection process Candidates are selected at the national level by the
+   AEI, based on the following documents:
+
+     * Curriculum Vitae in the mandatory format (template, guidelines)
+
+     * Research proposal in the mandatory format (template, guidelines)
+
+     * Copy of the PhD certificate. Official recognition of the degree in
+       Spain is not required at the time of application.
+
+   Shortlisted candidates will be invited to an interview after the first
+   evaluation stage.
+   How to apply
+
+     1. Application period: 10 November &#x2013; 10 December 2026 (deadline:
+       14:00 CET on 10 December).
+
+     2. Register at the Registro Unificado de Solicitantes, if you do not
+       already have an account.
+
+     3. Submit your application from 10 November via the AEI applications
+       page or the call page.
+
+     4. Sign and register your application. This step is mandatory and
+       must be completed before the deadline. If you do not have a valid
+       Spanish digital signature and live outside Spain, print the
+       application documents and submit them for registration at a
+       Spanish embassy or consulate. Please allow enough time for this.
+
+   FAQs link
+   Researchers interested in joining IGFAE are encouraged to contact us
+   at jobs@igfae.gal, including a CV and a short summary of their
+   research plans.
+   About IGFAEThe Instituto Galego de F&#xED;sica de Altas Enerx&#xED;as (IGFAE,
+   https://igfae.usc.es/igfae/) at the Universidade de Santiago de
+   Compostela (USC) is a research institute accredited as Mar&#xED;a de Maeztu
+   Unit of Excellence by the Spanish Ministry of Science in the periods
+   2017-2021 and 2024-2030. IGFAE also takes part in the Xunta de
+   Galicia&#x27;s CIGUS network of centres of excellence, which accredits the
+   quality and impact of its research. It hosts around 130 researchers,
+   including more than 20 postdocs and over 50 PhD students. IGFAE has
+   strong programs spanning theoretical and experimental high-energy
+   physics, nuclear physics, astrophysics and cosmology, and quantum
+   science and technology. Researchers at IGFAE participate in
+   experimental facilities such as CERN, LIGO, GSI/FAIR, GANIL, FRIB and
+   the Pierre Auger Observatory.
+   IGFAE provides a highly stimulating environment and unique
+   professional career development opportunities. We offer additional
+   training to enhance future employability and career success of our
+   researchers including technology transfer, entrepreneurship,
+   dissemination, and equity/diversity perspective. IGFAE is an Equal
+   Opportunity Employer and particularly welcomes applications from
+   under-represented groups in terms of gender identity, ethnic or social
+   origin, disability, or any other characteristic. IGFAE implements its
+   own Equality and Diversity strategy, with concrete actions committed
+   to increase the gender, geographic and minority balance within the
+   institute. We offer flexible working schedule to reconcile a work and
+   family life.
+   More Information:
+   https://www.aei.gob.es/convocatorias/buscador-convocatorias/ayudas-contratos-ramon-cajal-ryc-2026
+</description>
+<dc:creator>University of Santiago de Compostela, IGFAE - Galician Institute of High Energy Physics</dc:creator>
+<dc:date>2026-11-05T05:42:47-05:00</dc:date>
+<ads:City>Santiago de Compostela</ads:City>
+<ads:Disciplines>Quantum Information Science; Astrophysics; Nuclear Physics; Physics; Theoretical Physics; Astrophysics &#x26; Cosmology; Particle Physics; Particle and Astroparticle Phenomenology</ads:Disciplines>
+<ads:Tag>IGFAE_RYC_2026</ads:Tag>
+<ads:EndDate>Sun, 20 Dec 2026 12:00:00 EST</ads:EndDate>
+<ads:PostDate>Thu, 05 Nov 2026 12:00:00 EST</ads:PostDate>
+<ads:Country>ES</ads:Country>
+<ads:Zip>15782</ads:Zip>
+<ads:ID>33337</ads:ID>
+<ads:Apply></ads:Apply>
+<ads:State>Galicia</ads:State>
+<ads:Deadline></ads:Deadline>
+<ads:Univ>University of Santiago de Compostela</ads:Univ>
+<ads:Dept>IGFAE - Galician Institute of High Energy Physics</ads:Dept>
+</item>
+</rdf:RDF>

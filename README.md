@@ -38,6 +38,8 @@ the button that sends it to you; sending on its own is a setting you turn on. Se
 - **Job board APIs.** Reads the public JSON APIs of Greenhouse, Lever, Ashby, Workday, Workable, Rippling, BambooHR,
   and Amazon Jobs,
   so a company on one of them costs one request per run, not a page crawl.
+- **Academic job sites.** Reads the RSS feeds of AcademicJobsOnline and of the Chronicle of Higher Education's and
+  Science Careers' job sites, so postdoc and research openings at many universities cost a few requests per run.
 - **Careers-page discovery.** Give it any company's careers URL and it works out how to read it, cheapest first:
   a job board linked from the page; a board guessed from the company name (kept only if that board really belongs
   to the company); the page's schema.org `JobPosting` data; and only then a short, capped loop of model calls that
@@ -196,6 +198,9 @@ career_pages:                  # careers pages whose board you don't know: disco
 | `rippling:<slug>` | `ats.rippling.com/<slug>` |
 | `bamboohr:<company>` | `https://<company>.bamboohr.com/careers` |
 | `amazon:<search words>` | a search on amazon.jobs; the newest 500 matches |
+| `ajo:all` | every ad on AcademicJobsOnline of about the last four weeks (its RSS feed) |
+| `chronicle:<search words>` | a search on the Chronicle of Higher Education's job site (jobs.chronicle.com); the newest 20 matches |
+| `sciencecareers:<search words>` | a search on Science Careers (jobs.sciencecareers.org); the newest 20 matches |
 
 When you don't know a company's board, add its careers page to `career_pages` (or on the web app's Sources page)
 and let [discovery](#discovery) find it.
@@ -239,6 +244,7 @@ entries come first; a board or URL that is already in your config is not added t
 | `hardware` | 746 companies that posted hardware engineering roles |
 | `product` | 644 companies that posted product management roles |
 | `quant` | 326 companies that posted quantitative finance roles |
+| `postdocs` | Postdoc openings from academic job sites: every AcademicJobsOnline ad, and postdoctoral searches in machine learning, AI, and computer science on the Chronicle's and Science Careers' job sites |
 
 The five field packs hold every company board linked from the SimplifyJobs new-grad and internship lists that
 Shortlist can read (Greenhouse, Lever, Ashby, Workday, Workable, Rippling, BambooHR), grouped by the roles each company
@@ -584,7 +590,8 @@ GitHub job lists ────────────────────┘
 - **Closed postings.** Greenhouse, Lever, Ashby, Workable, Rippling, BambooHR, and GitHub lists show every open job
   each run, so a job
   missing from a read of its board is closed; Workday boards are read to the end weekly, so a job unseen for 8 days
-  is. Amazon searches (newest 500) and HTML pages (limited pages) can drop open jobs, so they are never marked.
+  is. Amazon searches (newest 500), academic job feeds (newest 20 per search; AcademicJobsOnline's last four weeks),
+  and HTML pages (limited pages) can drop open jobs, so they are never marked.
 - **Locking.** A run, a discovery, and the scheduled task take the same lock, so they never overlap.
 
 ## Responsible scraping
