@@ -125,7 +125,7 @@ class Apply(BaseModel):
     mode: Literal["review", "auto"] = "review"       # review: you press the final button; auto: Shortlist does
     answers_path: str = "answers.yaml"               # your answers to application questions, next to config.yaml
     model: str = ""                                  # model for the agent; empty: scoring.model
-    max_calls_per_job: int = Field(30, ge=1)
+    max_calls_per_job: int = Field(60, ge=1)        # a Workday form took 30 calls to reach Voluntary Disclosures
     profile_dir: str = "~/.shortlist/browser"        # the browser's own profile: sign-ins are kept here
 
 

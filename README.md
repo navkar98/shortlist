@@ -504,7 +504,7 @@ apply:
   mode: review                    # review: you press the button that sends it; auto: Shortlist presses it
   answers_path: answers.yaml
   model: ""                       # the agent's model; empty: scoring.model
-  max_calls_per_job: 30           # agent calls per form before it gives up
+  max_calls_per_job: 60           # agent calls per form before it gives up (a Workday form takes 40 or more)
   profile_dir: ~/.shortlist/browser   # the browser's own profile, so site sign-ins are kept
 ```
 
@@ -519,9 +519,11 @@ finished stays queued. While the window is open, the web app starts no run or ot
 done.
 
 **What the agent uses.** Your stored answers, and the answers you confirmed on the Questions page; your resume for
-education and work history (every degree, and whether you worked at a company); and your preferences and the places
-in your filters for "will you work at this office" questions. Work authorization, sponsorship, pay, and anything you
-certify come only from a stored answer, never from a guess.
+education and work history (every degree, and every job with its description as your resume words it, and whether
+you worked at a company); and your preferences and the places in your filters for "will you work at this office"
+questions. Optional fields are filled too whenever one of these covers them (a role description, skills, links); only
+those nothing covers stay empty. Work authorization, sponsorship, pay, and anything you certify come only from a
+stored answer, never from a guess.
 
 **When it stops.**
 
@@ -530,16 +532,22 @@ certify come only from a stored answer, never from a guess.
 | A required question that nothing answers | The job waits on the Questions page with a suggested answer, and you get a message. Once you confirm every answer, the next start of the queue takes it again. |
 | A CAPTCHA, a "verify you are human" check, or a code or link the site sends you | Its tab stays open for you to finish, and you get a message right away. It is never worked around. |
 | The posting is closed, robots.txt disallows the page, the site rejects the password, or the form asks again what you already answered (the answer may not fit its options) | Stopped, with the reason. |
-| Stuck (three turns in a row whose actions failed), or `max_calls_per_job` reached | Failed, with the last thing that went wrong. "Try again" queues it again. |
+| Stuck (three turns in a row that only repeat what already failed), or `max_calls_per_job` reached | Failed, with the last thing that went wrong. "Try again" queues it again. |
 
 An application sent in `auto` mode moves the job to "applied" in your tracker. Sent means the agent pressed the
 button and the page read as done; a site's confirmation email is the surest sign. When the button was pressed but
 the page never said so, the job is left open for you instead, with "check the tab and your email before trying
 again", so it is never sent twice by accident.
 
+In `review` mode nothing presses the button that sends the application: the agent marks that button as its last
+step, and a plain click is never made on a button that reads "Submit" or "Send" at the moment it would be pressed.
+That check is on the button as it reads right then, because pages change their buttons: on one Workday form, two
+clicks on what had shown as "Save and Continue" sent the application before this check existed.
+
 **Speed and cost.** Each turn is one model call with the page, your answers, and your resume. Measured on real
 forms (2026-11-14, `claude_cli` with Sonnet): 5 to 23 calls and 45 seconds to about 2 minutes per form, most of it
-spent waiting for the model.
+spent waiting for the model. Workday forms are the longest: one took 30 calls (about 3 minutes) to get through
+sign-in, personal details, experience, and questions to its voluntary disclosures page.
 
 **Accounts.** The agent creates an account with your email and `{password}`, a placeholder: Shortlist types the
 real password itself, only into password fields, and removes it from everything the model and the log see (a page

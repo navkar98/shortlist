@@ -156,3 +156,15 @@ on the code.
   code after Submit; one form showed a reCAPTCHA, one a Cloudflare check; one Workday job page is disallowed by
   robots.txt; an Ashby form locked itself after Submit with no confirmation text, yet the confirmation email came.
   A form took 5-23 agent calls, 45 s to ~2 min, mostly waiting for the model.
+- Workday sign-in (2026-11-15): the real "Sign In" button is `type=submit`, `aria-hidden=true`
+  (`signInSubmitButton`), covered edge to edge by a `role=button` layer `aria-label="Submit"`
+  (`data-automation-id="click_filter"`). A Playwright click on the button times out (the layer intercepts); a click
+  at its center (`force=True`) reaches the layer and the form responds. The create-account form has the same
+  pattern, with its layer labelled "Create Account".
+- A review-mode run SENT a Workday application (2026-11-15): the log showed only clicks on what the snapshots
+  named "Save and Continue", 3 s apart, then "Application Submitted". Not verified how; most likely the footer
+  button read "Submit" by the time it was pressed. Hence `_check_click`: a click is checked against what the element
+  reads when pressed, and never presses a button reading "Submit" or "Send". Never test on a live application
+  that matters: a test run can send it.
+- A Workday form took 30 agent calls (~3 min) from the job page to Voluntary Disclosures (sign-in, My Information,
+  two degrees and four jobs in My Experience, Application Questions), hence `max_calls_per_job: 60`.
