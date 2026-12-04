@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon %}
+{% block title %}Usage · Shortlist{% endblock %}
+{% macro expect_row(what, e, times=1, note="") %}
+<tr>
+  <td>{{ what }}{% if note %}<div class="hint">{{ note }}</div>{% endif %}</td>
+  {% if e %}
+  <td class="r"><b>{{ (e.tokens * times) | compact }}</b></td>
+  {% if total.cost %}<td class="r">{{ (e.cost * times) | usd if e.cost is not none }}</td>{% endif %}
+  <td class="r">{{ (e.seconds * times) | took }}</td>
+  <td class="note">{{ e.basis }}</td>
+  {% else %}
+  <td class="r muted">–</td>{% if total.cost %}<td></td>{% endif %}<td></td>
+  <td class="note">Not measured yet: no call of this kind in the last {{ expect_days }} days reported its tokens.</td>
+  {% endif %}
+</tr>
+{% endmacro %}
+{% block main %}
+{% set period = dict(periods)[days] %}
+<header class="page-head">
+  <div>
+    <h1>Usage</h1>
+    <p class="lede">Every model call Shortlist makes: scoring jobs, discovering careers pages, and applying. Tokens are
+      counted as the model reports them{% if scoring.backend == "claude_cli" %}. The limits are your Claude subscription's,
+      so they move with everything you do with it, not only Shortlist{% endif %}.</p>
+  </div>
+  <div class="actions">
+    <div class="seg" role="radiogroup" aria-label="Period">
+      {% for value, label in periods %}
+      <label><input type="radio" name="days" value="{{ value }}" {{ "checked" if days == value }}
+                    onchange="location.search = '?days=' + this.value"><span>{{ label }}</span></label>
+      {% endfor %}
+    </div>
+    {% if scoring.backend == "claude_cli" %}
+    <button class="btn" type="button" hx-post="/usage/check" hx-swap="none" hx-disabled-elt="this"
+            title="One small model call{% if expected.check %}, about {{ expected.check.tokens | compact }} tokens{% endif %}: the limits are reported with each answer">{{ icon("refresh") }} Check limits now</button>
+    {% endif %}
+  </div>
+</header>
+
+<section class="stats-strip">
+  {% for name, lim in limits %}
+  <div class="card kpi">
+    <span class="label">{{ icon("clock") }} {{ limit_labels.get(name, name) }}</span>
+    {% if lim and not lim.past %}
+    {% set pct = (lim.used * 100) | round | int %}
+    <span class="value">{{ pct }}%<small> used</small></span>
+    <span class="meter {{ 'bad' if pct >= 90 else 'warn' if pct >= 70 }}" role="img" aria-label="{{ pct }}% used"><i style="width: {{ [pct, 100] | min }}%"></i></span>
+    <span class="hint">{% if lim.resets_at %}resets {{ lim.resets_at | until }} · {% endif %}seen {{ lim.seen_at | ago }}</span>
+    {% elif lim %}
+    <span class="value muted">–</span>
+    <span class="meter"><i style="width: 0"></i></span>
+    <span class="hint">started over {{ lim.resets_at | ago }} (it stood at {{ (lim.used * 100) | round | int }}%); the next call says where it stands</span>
+    {% else %}
+    <span class="value muted">–</span>
+    <span class="meter"><i style="width: 0"></i></span>
+    <span class="hint">{% if scoring.backend == "claude_cli" %}reported with the next model call{% else %}only the claude_cli backend reports it{% endif %}</span>
+    {% endif %}
+  </div>
+  {% endfor %}
+  <div class="card kpi">
+    <span class="label">{{ icon("cpu") }} Tokens · {{ period | lower }}</span>
+    <span class="value">{{ total.tokens | compact }}</span>
+    <span class="hint">{{ total.fresh | compact }} new input · {{ total.cached | compact }} from cache · {{ total.output | compact }} output</span>
+  </div>
+  <div class="card kpi">
+    <span class="label">{{ icon("activity") }} Model calls · {{ period | lower }}</span>
+    <span class="value">{{ "{:,}".format(total.calls) }}</span>
+    <span class="hint">{% if total.failed %}{{ total.failed }} failed · {% endif %}{{ total.seconds | took }} waiting for the model{% if total.cost %} · {{ total.cost | usd }} at list prices{% endif %}</span>
+  </div>
+</section>
+
+<section class="card section-gap">
+  <div class="card-head"><h2>Tokens per day</h2><span class="hint">last 14 days · highlighted: not read from the cache</span></div>
+  <div class="run-chart">
+    {% set peak = [daily | map(attribute=1) | max, 1] | max %}
+    <svg class="chart" viewBox="0 0 1000 91" preserveAspectRatio="none" role="img" aria-label="Tokens used on each of the last 14 days">
+      {% for day, tokens, uncached in daily %}{% set h = (tokens / peak * 86) | round(1) %}{% set hu = (uncached / peak * 86) | round(1) %}
+      <rect x="{{ loop.index0 * 71.4 + 13 }}" y="{{ 90 - h }}" width="46" height="{{ [h, 1.5] | max }}"><title>{{ day.strftime("%b %d") }}: {{ tokens | compact }} tokens, {{ uncached | compact }} not from the cache</title></rect>
+      {% if hu %}<rect class="hi" x="{{ loop.index0 * 71.4 + 13 }}" y="{{ 90 - hu }}" width="46" height="{{ hu }}"/>{% endif %}
+      {% endfor %}
+      <line x1="0" y1="90.5" x2="1000" y2="90.5"/>
+    </svg>
+    <div class="axis"><span>{{ daily[0][0].strftime("%b %d") }}</span><span>today</span></div>
+  </div>
+</section>
+
+<section class="card table-wrap section-gap">
+<div class="card-head"><h2>By task</h2><span class="hint">{{ period | lower }}</span></div>
+<table class="table">
+  <thead><tr><th>Task</th><th class="r">Calls</th><th class="r">Jobs</th><th class="r">New input</th><th class="r">From cache</th>
+    <th class="r">Output</th><th class="r">Tokens</th>{% if total.cost %}<th class="r" title="What the tokens cost at list prices, as the Claude CLI works it out. A subscription is not billed it.">List price</th>{% endif %}
+    <th class="r">Model time</th></tr></thead>
+  <tbody>
+    {% for r in by_task %}
+    <tr>
+      <td>{{ task_labels.get(r.task, r.task) }}{% if r.failed %} <span class="status bad">{{ r.failed }} failed</span>{% endif %}
+        {% if r.counted < r.calls %}<div class="hint">{{ r.calls - r.counted }} call{{ "" if r.calls - r.counted == 1 else "s" }} did not report tokens</div>{% endif %}</td>
+      <td class="r">{{ "{:,}".format(r.calls) }}</td>
+      <td class="r">{{ "{:,}".format(r["items"]) if r.task in ("score", "recheck", "rescore") }}</td>
+      {% if r.counted %}
+      <td class="r">{{ r.fresh | compact }}</td><td class="r">{{ r.cached | compact }}</td><td class="r">{{ r.output | compact }}</td>
+      <td class="r"><b>{{ r.tokens | compact }}</b></td>
+      {% else %}<td class="r muted">–</td><td class="r muted">–</td><td class="r muted">–</td><td class="r muted">–</td>{% endif %}
+      {% if total.cost %}<td class="r">{{ r.cost | usd if r.cost }}</td>{% endif %}
+      <td class="r">{{ r.seconds | took }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="9" class="muted">No model call in this period{% if not recent %}: calls are counted from the next run on{% endif %}.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</section>
+
+<section class="card table-wrap section-gap">
+<div class="card-head"><h2>Expected for a task</h2><span class="hint">averages of the last {{ expect_days }} days</span></div>
+<table class="table">
+  <thead><tr><th>Task</th><th class="r">Expected tokens</th>{% if total.cost %}<th class="r">List price</th>{% endif %}
+    <th class="r">Model time</th><th>From</th></tr></thead>
+  <tbody>
+    {{ expect_row("Score one new job in a run", expected.job, note="its share of a batch, and of the re-checks alone") }}
+    {% if cap %}{{ expect_row("A run at its cap: %d new jobs" | format(cap), expected.job, cap, "scoring.max_jobs_per_run; most runs score fewer") }}{% endif %}
+    {{ expect_row("Re-score one job", expected.rescore, note="one call a job") }}
+    {{ expect_row("Discover one careers page", expected.discover, note="only pages no known job board answers for") }}
+    {{ expect_row("Apply to one job", expected.apply, note="every agent call its form takes") }}
+    {% if queue_waiting %}{{ expect_row("The apply queue now: %d job%s" | format(queue_waiting, "" if queue_waiting == 1 else "s"), expected.apply, queue_waiting) }}{% endif %}
+    {{ expect_row("Check the limits", expected.check, note="the button above, and python -m shortlist check") }}
+  </tbody>
+</table>
+</section>
+
+<section class="card table-wrap section-gap">
+<div class="card-head"><h2>Latest calls</h2><span class="hint">newest first</span></div>
+<table class="table">
+  <thead><tr><th>When</th><th>Task</th><th>For</th><th>Model</th><th class="r">Tokens</th><th class="r">Seconds</th><th>Result</th></tr></thead>
+  <tbody>
+    {% for r in recent %}
+    <tr>
+      <td class="nowrap" title="{{ r.at | fromiso }}">{{ r.at | ago }}</td>
+      <td>{{ task_labels.get(r.task, r.task) }}</td>
+      <td class="note">{% if r.ref %}{{ r.ref }}{% elif r.task in ("score", "recheck", "rescore") %}{{ r["items"] }} job{{ "" if r["items"] == 1 else "s" }}{% endif %}</td>
+      <td class="nowrap">{{ r.model or r.backend }}</td>
+      <td class="r" {% if r.input_tokens is not none %}title="{{ '{:,}'.format(r.input_tokens + (r.cache_write or 0)) }} new input, {{ '{:,}'.format(r.cache_read or 0) }} from cache, {{ '{:,}'.format(r.output_tokens or 0) }} output"{% endif %}>{{ "{:,}".format(r.tokens) if r.input_tokens is not none else "–" }}</td>
+      <td class="r">{{ "%.1f" | format(r.seconds) }}</td>
+      <td>{% if r.ok %}<span class="status ok">ok</span>{% else %}<span class="status bad">failed</span>{% endif %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="muted">No model call recorded yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</section>
+{% endblock %}

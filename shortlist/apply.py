@@ -41,7 +41,7 @@ from .config import Config
 from .fetchers import describe_error
 from .polite import USER_AGENT, Polite
 from .render import RenderUnavailable
-from .scoring import BACKENDS
+from .scoring import ask as ask_model
 
 log = logging.getLogger(__name__)
 
@@ -704,10 +704,10 @@ class Browser:
             self._playwright.stop()
 
 
-def make_asker(cfg: Config):
-    backend = BACKENDS[cfg.scoring.backend]
+def make_asker(cfg: Config, ref: str = ""):
+    """`ref`: the job the calls are for, kept with what they used."""
     settings = cfg.scoring.model_copy(update={"model": cfg.apply.model or cfg.scoring.model})
-    return lambda prompt: backend(prompt, SCHEMA, settings)
+    return lambda prompt: ask_model(prompt, SCHEMA, settings, "apply", db_path=cfg.db_path, ref=ref)
 
 
 # --- applying: one job, or the queue ------------------------------------------------------------------------------------
@@ -847,7 +847,7 @@ def apply_now(cfg: Config, job: dict, *, headless: bool = False, screenshot: str
         return 2
     try:
         browser.start_tab()
-        outcome = _apply(cfg, conn, browser, job, known, ask or make_asker(cfg),
+        outcome = _apply(cfg, conn, browser, job, known, ask or make_asker(cfg, job["key"]),
                          submit=(mode or cfg.apply.mode) == "auto", headless=headless, screenshot=screenshot)
         if outcome.status in LEFT_OPEN and not headless:
             log.info("the rest is yours to do in the browser window; close it when you are done")
@@ -870,7 +870,7 @@ def apply_queued(cfg: Config, *, headless: bool = False, ask=None, mode: str | N
         log.info("apply queue: nothing to do (a job that stopped or failed is tried again from the Apply queue page)")
         return 0
     log.info("apply queue: %d job(s), %s", len(todo), "sending each" if submit else "filling each in for you to send")
-    ask, browser, results, tried = ask or make_asker(cfg), None, [], 0
+    browser, results, tried = None, [], 0
     try:
         with httpx.Client(headers={"User-Agent": USER_AGENT}, timeout=30, follow_redirects=True) as client:
             polite = Polite(client)
@@ -895,7 +895,8 @@ def apply_queued(cfg: Config, *, headless: bool = False, ask=None, mode: str | N
                         log.info("apply queue: the browser window was closed; %d job(s) stay queued", len(todo) - n)
                         break
                     db.queue_set(conn, row["id"], "running", "", _now())
-                    outcome = _apply(cfg, conn, browser, job, known, ask, submit=submit, headless=headless)
+                    outcome = _apply(cfg, conn, browser, job, known, ask or make_asker(cfg, job["key"]),
+                                     submit=submit, headless=headless)
                     if browser.closed and outcome.status == "failed":  # closed in the middle of this one
                         db.queue_set(conn, row["id"], "queued", "", _now())
                         log.info("apply queue: the browser window was closed; %d job(s) stay queued", len(todo) - n)

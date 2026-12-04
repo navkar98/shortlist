@@ -1,10 +1,14 @@
 """Score jobs against the resume through a pluggable backend: a prompt and a JSON schema in, a JSON object out.
 
 - claude_cli / codex_cli: the Claude Code or OpenAI Codex CLI, using your subscription or login. With
-  `-p --output-format json --json-schema`, claude prints one JSON object whose `structured_output` holds the answer,
-  plus `is_error` and `subtype`.
+  `-p --output-format stream-json --verbose --json-schema`, claude prints one JSON object per line; the last, of type
+  `result`, holds the answer in `structured_output`, plus `is_error`, `subtype`, and the tokens used (`modelUsage`).
+  A `rate_limit_event` line says how much of a subscription's 5-hour and 7-day limits is used.
 - anthropic_api: the Messages API over plain HTTP (no SDK), with structured outputs (`output_config.format`).
 - openai_api: the OpenAI API's `/chat/completions` with a `json_schema` response format, over plain HTTP.
+
+Every call goes through `ask`, which keeps what it used (tokens where the backend says, and the time) in the database
+for the web app's Usage page.
 """
 import hashlib
 import json
@@ -15,11 +19,13 @@ import shutil
 import subprocess
 import tempfile
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 import httpx
 from pydantic import BaseModel, Field, ValidationError
 
+from . import db
 from .config import Scoring
 from .fetchers import Job
 
@@ -76,33 +82,103 @@ def build_prompt(jobs: list[Job], resume: str, preferences: str, feedback: list[
             + f"<jobs>\n{json.dumps(payload, ensure_ascii=False, indent=1)}\n</jobs>\n")
 
 
+# The smallest call there is: `check` makes it to see that the backend answers, the Usage page to ask where the
+# limits stand.
+CHECK_PROMPT = "This is a connection test. Answer with ok set to true."
+CHECK_SCHEMA = {"type": "object", "required": ["ok"], "properties": {"ok": {"type": "boolean"}}}
+# What the backend that is running says its call used, for `ask` to keep. A backend that can't say leaves it empty.
+_used: dict = {}
+
+
+def ask(prompt: str, schema: dict, cfg: Scoring, task: str, *, db_path: str = "", items: int = 1, ref: str = "") -> dict:
+    """One model call through the configured backend: every call the program makes comes through here.
+
+    With `db_path`, what the call used is kept there for the Usage page, whether it worked or not: `task` (score,
+    recheck, rescore, discover, apply, check), `items` (the jobs in a scoring call), and `ref` (the careers page or the
+    job an agent call was for). Keeping it never fails the call."""
+    _used.clear()
+    started, ok = time.monotonic(), False
+    try:
+        answer = BACKENDS[cfg.backend](prompt, schema, cfg)
+        ok = True
+        return answer
+    finally:
+        if db_path:
+            try:
+                conn = db.connect(db_path)
+                try:
+                    db.record_call(conn, {**_used, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                                          "task": task, "ref": ref, "backend": cfg.backend, "model": cfg.model,
+                                          "items": items, "ok": int(ok), "seconds": time.monotonic() - started})
+                finally:
+                    conn.close()
+            except Exception as e:
+                log.warning("this call's usage was not recorded (%s)", _describe(e))
+
+
 def claude_cli(prompt: str, schema: dict, cfg: Scoring) -> dict:
     """Run one `claude -p` call and return its `structured_output`. Raises on any failure."""
     Path(cfg.workdir).mkdir(parents=True, exist_ok=True)
     env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
-    cmd = [cfg.claude_path, "-p", "--output-format", "json", "--json-schema", json.dumps(schema),
+    # stream-json (which -p accepts only with --verbose) ends with the same result object as json, after a line that
+    # says where the subscription's limits stand.
+    cmd = [cfg.claude_path, "-p", "--output-format", "stream-json", "--verbose", "--json-schema", json.dumps(schema),
            "--permission-mode", "dontAsk", "--model", cfg.model, "--no-session-persistence", "--tools", ""]
     proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8", cwd=cfg.workdir,
                           env=env, timeout=cfg.timeout_seconds,
                           # Windows: don't pop up a console window when started from the windowless scheduled task
                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    events = _claude_events(proc.stdout or "")
+    out = next((e for e in reversed(events) if e.get("type") == "result"), {})
+    _used.update(_claude_usage(events, out))
     if proc.returncode != 0:
-        raise RuntimeError(f"claude exited {proc.returncode}: {_claude_error(proc)}")
-    out = json.loads(proc.stdout)
+        # The result's own words (the first line printed is a long description of the session, not the reason).
+        reason = out.get("result") or out.get("subtype") or (proc.stderr or "").strip() or (proc.stdout or "").strip()
+        raise RuntimeError(f"claude exited {proc.returncode}: {str(reason)[:300]}")
     if out.get("is_error") or not isinstance(out.get("structured_output"), dict):
         raise RuntimeError(f"no structured output (subtype={out.get('subtype')}): {str(out.get('result'))[:300]}")
     return out["structured_output"]
 
 
-def _claude_error(proc: subprocess.CompletedProcess) -> str:
-    """What claude said went wrong: with --output-format json that is the answer's `result` (the usage counts come
-    first and would push it past any length cap), else the start of its output."""
-    try:
-        out = json.loads(proc.stdout)
-        reason = out.get("result") or out.get("subtype")
-    except (ValueError, AttributeError):
-        reason = None
-    return str(reason or (proc.stderr or proc.stdout).strip())[:300]
+def _claude_events(stdout: str) -> list[dict]:
+    """The JSON objects claude printed, one per line. Anything else on a line is skipped."""
+    events = []
+    for line in stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(event, dict):
+            events.append(event)
+    return events
+
+
+def _claude_usage(events: list[dict], result: dict) -> dict:
+    """Tokens and limits as one claude call reported them; nothing for what it did not report.
+
+    `modelUsage` counts every model the call touched (a scoring call on sonnet also spends ~1,200 tokens on haiku),
+    which the result's own `usage` leaves out. `total_cost_usd` is what the tokens cost at list prices: a subscription
+    is not billed it. `unifiedWindows` holds each limit's `utilization` (0.13: 13% used) and `resetsAt` (Unix seconds)."""
+    used: dict = {}
+    models = result.get("modelUsage")
+    if isinstance(models, dict) and models:
+        counts = [m for m in models.values() if isinstance(m, dict)]
+        for column, field in [("input_tokens", "inputTokens"), ("output_tokens", "outputTokens"),
+                              ("cache_read", "cacheReadInputTokens"), ("cache_write", "cacheCreationInputTokens")]:
+            used[column] = sum(int(m.get(field) or 0) for m in counts)
+        if isinstance(result.get("total_cost_usd"), (int, float)):
+            used["cost_usd"] = float(result["total_cost_usd"])
+    for event in events:
+        info = event.get("rate_limit_info") if event.get("type") == "rate_limit_event" else None
+        windows = info.get("unifiedWindows") if isinstance(info, dict) else None
+        for name, window in (windows.items() if isinstance(windows, dict) else []):
+            if isinstance(window, dict) and isinstance(window.get("utilization"), (int, float)):
+                resets = window.get("resetsAt")
+                used.setdefault("limits", {})[name] = {
+                    "used": float(window["utilization"]),
+                    "resets_at": datetime.fromtimestamp(resets, timezone.utc).isoformat(timespec="seconds")
+                    if isinstance(resets, (int, float)) else None}
+    return used
 
 
 def codex_cli(prompt: str, schema: dict, cfg: Scoring) -> dict:
@@ -247,12 +323,12 @@ def _describe(e: Exception) -> str:
 
 
 def _run_batch(jobs: list[Job], resume: str, preferences: str, cfg: Scoring, label: str,
-               feedback: list[dict] = ()) -> dict[str, JobScore] | None:
+               feedback: list[dict] = (), task: str = "score", db_path: str = "") -> dict[str, JobScore] | None:
     """Valid scores by job key, or None if the call itself failed."""
     started = time.monotonic()
     try:
         prompt = build_prompt(jobs, resume, preferences, feedback, cfg.instructions or INSTRUCTIONS)
-        output = BACKENDS[cfg.backend](prompt, SCHEMA, cfg)
+        output = ask(prompt, SCHEMA, cfg, task, db_path=db_path, items=len(jobs))
     except Exception as e:  # one batch failing must never crash the run
         log.warning("%s: failed after %.0fs (%s)", label, time.monotonic() - started, _describe(e))
         return None
@@ -275,13 +351,15 @@ MAX_FAILED_IN_A_ROW = 3
 
 
 def score_jobs(jobs: list[Job], resume: str, preferences: str, cfg: Scoring, *, feedback: list[dict] = (),
-               recheck_from: int | None = None, on_scores=None) -> tuple[dict[str, JobScore], set[str]]:
+               recheck_from: int | None = None, on_scores=None, task: str = "score",
+               db_path: str = "") -> tuple[dict[str, JobScore], set[str]]:
     """Score in batches. Returns scores by job key, and the keys still missing or invalid after one solo retry.
 
     Jobs whose call failed outright (timeout, crash) are in neither, so the next run tries them again. In a batch, a
     job's score moves with the other jobs and their order (measured: 12 points on average, up to 23), while the same
     job scored alone gets the same score again; so jobs scoring `recheck_from` or more are scored again alone, and
     that score is the one kept. `on_scores`, when given, gets each call's scores as they come, to save them as it goes.
+    `task` and `db_path`: what the calls are kept as and where (see `ask`); the re-checks are kept as "recheck".
     """
     on_scores = on_scores or (lambda got: None)
     scores, failed, alone = {}, set(), set()
@@ -292,7 +370,7 @@ def score_jobs(jobs: list[Job], resume: str, preferences: str, cfg: Scoring, *, 
             log.warning("stopping after %d failed calls in a row: %d jobs are left for the next run", in_a_row,
                         sum(map(len, batches[n - 1:])))
             break
-        got = _run_batch(batch, resume, preferences, cfg, f"batch {n}/{len(batches)}", feedback)
+        got = _run_batch(batch, resume, preferences, cfg, f"batch {n}/{len(batches)}", feedback, task, db_path)
         in_a_row = 0 if got is not None else in_a_row + 1
         if got is None:
             continue
@@ -302,7 +380,7 @@ def score_jobs(jobs: list[Job], resume: str, preferences: str, cfg: Scoring, *, 
         for job in batch:
             if job.key in got:
                 continue
-            retry = _run_batch([job], resume, preferences, cfg, f"retry {job.key}", feedback)
+            retry = _run_batch([job], resume, preferences, cfg, f"retry {job.key}", feedback, task, db_path)
             if retry is None:
                 continue
             if job.key in retry:
@@ -319,7 +397,8 @@ def score_jobs(jobs: list[Job], resume: str, preferences: str, cfg: Scoring, *, 
             if in_a_row == MAX_FAILED_IN_A_ROW:
                 log.warning("stopping re-checks after %d failed calls in a row", in_a_row)
                 break
-            got = _run_batch([job], resume, preferences, cfg, f"re-check {n}/{len(close)}", feedback)
+            got = _run_batch([job], resume, preferences, cfg, f"re-check {n}/{len(close)}", feedback, "recheck",
+                             db_path)
             in_a_row = 0 if got is not None else in_a_row + 1
             if got and job.key in got:
                 changes.append(got[job.key].score - scores[job.key].score)

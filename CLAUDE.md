@@ -15,6 +15,8 @@ on the code.
   recipes; `listings.py` SimplifyJobs lists; `details.py` descriptions for list-only jobs; `render.py` Playwright.
 - `discover.py` careers page -> board or recipe (links, name guesses, JobPosting data, then a capped agent loop).
 - `scoring.py` `BACKENDS` (claude_cli, codex_cli, anthropic_api, openai_api): prompt + JSON schema in, dict out.
+  Every model call goes through `scoring.ask`, which keeps what it used in the database (`model_calls`,
+  `model_limits`) for the web app's Usage page.
 - `notify.py` digest formatting and `SENDERS`; `db.py` SQLite; `polite.py` robots.txt + pacing; `prefilter.py`;
   `categories.py` groups jobs by career stage and field from their titles (Matches, and a shared daily list later).
 - `apply.py` the apply agent (accessibility snapshot in, actions out, through the scoring backend), its Playwright
@@ -43,10 +45,22 @@ on the code.
 ## Verified facts
 - `claude -p` loads CLAUDE.md from its cwd AND every parent folder (canary test), so the claude_cli scorer runs in
   `~/.shortlist/scorer_workdir`, outside the repo, and config refuses a workdir below any CLAUDE.md. The scorer passes
-  `-p --output-format json --json-schema <schema> --permission-mode dontAsk --model <m> --no-session-persistence
-  --tools ""` (never `--bare`), reads `structured_output`, checks `is_error` and the exit code, and removes
-  ANTHROPIC_API_KEY from its environment. With `--tools ""` structured output still works (`stop_reason: tool_use`)
-  and calls are ~5x cheaper.
+  `-p --output-format stream-json --verbose --json-schema <schema> --permission-mode dontAsk --model <m>
+  --no-session-persistence --tools ""` (never `--bare`), reads `structured_output` from the last line (`type:
+  result`), checks `is_error` and the exit code, and removes ANTHROPIC_API_KEY from its environment. With `--tools ""`
+  structured output still works (`stop_reason: tool_use`) and calls are ~5x cheaper.
+- Claude CLI usage (2.1.305, 2026-11-15): `-p` takes `stream-json` only with `--verbose`; its last line is the same
+  result object `--output-format json` prints, also on a failed call (exit 1, `is_error: true`, the reason in
+  `result`). `modelUsage` counts each model the call touched (`inputTokens`, `outputTokens`, `cacheReadInputTokens`,
+  `cacheCreationInputTokens`, `costUSD` at list prices), and the result's own `usage` leaves the side model out: a
+  connection test on sonnet (2 input, 52 output, 5,362 cache-read, 1,398 cache-write) also spent 1,181 input tokens
+  on haiku. One real 12-job batch: 33,203 input, 39,016 cache-write, 1,966 output tokens over both models, 14 s. A
+  subscription call prints a `rate_limit_event` line: `rate_limit_info.unifiedWindows.{five_hour, seven_day}` with
+  `utilization` (0.13) and `resetsAt` (Unix seconds); it is the account's limit, moved by everything the subscription
+  does. Not seen: that line with an API key. Read from `result` (2026-11-16): a call past the 5-hour limit exited 1
+  after 4 s with "You've hit your session limit · resets <time> (<time zone>)", one with an expired sign-in after 2 s
+  with "Failed to authenticate: OAuth session expired and could not be refreshed". Token counts of the other three
+  backends are not read: no response of theirs with usage was seen live.
 - `codex exec` (codex-cli 0.165.0): `--output-schema FILE` constrains the final message, `-o FILE` writes it, `--sandbox
   read-only --ephemeral --skip-git-repo-check`, prompt on stdin with `-`. It loads AGENTS.md from its cwd (canary;
   not from parents outside a git repo). On Windows npm installs `codex.cmd`, so the path is resolved with
