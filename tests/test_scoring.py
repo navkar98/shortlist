@@ -1,10 +1,11 @@
 import json
+import logging
 import subprocess
 from pathlib import Path
 
 import pytest
 
-from shortlist import scoring
+from shortlist import db, scoring
 from shortlist.config import Scoring
 from shortlist.fetchers import Job
 
@@ -43,9 +44,10 @@ def test_claude_cli_command_env_and_output(cfg, monkeypatch):
     assert scoring.claude_cli("PROMPT", scoring.SCHEMA, cfg) == {"results": [result("lever:acme:1")]}
     [(cmd, kwargs)] = calls
     assert cmd[:2] == ["claude-test", "-p"]
-    for flag, value in [("--output-format", "json"), ("--permission-mode", "dontAsk"), ("--model", "sonnet"),
+    for flag, value in [("--output-format", "stream-json"), ("--permission-mode", "dontAsk"), ("--model", "sonnet"),
                         ("--tools", "")]:
         assert cmd[cmd.index(flag) + 1] == value
+    assert "--verbose" in cmd  # -p refuses stream-json without it
     assert json.loads(cmd[cmd.index("--json-schema") + 1]) == scoring.SCHEMA
     assert "--bare" not in cmd and "--no-session-persistence" in cmd
     assert kwargs["input"] == "PROMPT" and kwargs["cwd"] == cfg.workdir and kwargs["timeout"] == 42
@@ -55,8 +57,9 @@ def test_claude_cli_command_env_and_output(cfg, monkeypatch):
 
 @pytest.mark.parametrize("stdout, returncode", [
     ("", 1),
-    (json.dumps({"is_error": True, "subtype": "error_max_turns", "result": "x"}), 0),
-    (json.dumps({"is_error": False, "result": "plain text, no structured output"}), 0),
+    (json.dumps({"type": "result", "is_error": True, "subtype": "error_max_turns", "result": "x"}), 0),
+    (json.dumps({"type": "result", "is_error": False, "result": "plain text, no structured output"}), 0),
+    (json.dumps({"type": "system", "subtype": "init"}), 0),  # no result line at all
 ])
 def test_claude_cli_raises_on_failure(cfg, monkeypatch, stdout, returncode):
     monkeypatch.setattr(subprocess, "run", fake_run(stdout, returncode))
@@ -228,3 +231,69 @@ def test_fingerprint_changes_with_the_resume_preferences_or_prompt():
     assert scoring.fingerprint("R", "P", "one two") == scoring.fingerprint("R", "P", "one\ntwo")  # nor a reflowed line
     assert len({base, scoring.fingerprint("R2", "P", "I"), scoring.fingerprint("R", "P2", "I"),
                 scoring.fingerprint("R", "P", "I2")}) == 4
+
+
+FIXTURES = Path(__file__).parent / "fixtures"
+CHECK = {"type": "object", "required": ["ok"], "properties": {"ok": {"type": "boolean"}}}
+
+
+def calls_kept(path):
+    conn = db.connect(str(path))
+    return ([dict(r) for r in conn.execute("SELECT * FROM model_calls ORDER BY rowid")],
+            {r["name"]: dict(r) for r in conn.execute("SELECT * FROM model_limits")})
+
+
+def test_claude_cli_call_is_kept_with_its_tokens_and_limits(cfg, monkeypatch, tmp_path):
+    """A real answer to the connection test (claude 2.1.305, a subscription): tokens of both models it touched."""
+    stdout = (FIXTURES / "claude_cli_stream_ok.jsonl").read_text(encoding="utf-8")
+    monkeypatch.setattr(subprocess, "run", fake_run(stdout))
+    path = tmp_path / "usage.db"
+    assert scoring.ask("PROMPT", CHECK, cfg, "check", db_path=str(path)) == {"ok": True}
+    [call], limits = calls_kept(path)
+    assert (call["task"], call["backend"], call["model"], call["items"], call["ok"]) == ("check", "claude_cli", "sonnet", 1, 1)
+    assert (call["input_tokens"], call["output_tokens"], call["cache_read"], call["cache_write"]) == (1183, 65, 5362, 1398)
+    assert call["cost_usd"] == pytest.approx(0.0067768) and call["seconds"] >= 0
+    assert limits["five_hour"]["used"] == 0.13 and limits["five_hour"]["resets_at"] == "2026-11-15T09:40:00+00:00"
+    assert limits["seven_day"]["used"] == 0.22 and limits["seven_day"]["seen_at"] == call["at"]
+
+
+def test_failed_claude_cli_call_is_kept_too(cfg, monkeypatch, tmp_path):
+    """A real refusal (a model name that doesn't exist): exit 1, the reason in the result line."""
+    stdout = (FIXTURES / "claude_cli_stream_error.jsonl").read_text(encoding="utf-8")
+    monkeypatch.setattr(subprocess, "run", fake_run(stdout, 1))
+    path = tmp_path / "usage.db"
+    with pytest.raises(RuntimeError, match="claude exited 1: There's an issue with the selected model"):
+        scoring.ask("PROMPT", CHECK, cfg, "score", db_path=str(path), items=3)
+    [call], limits = calls_kept(path)
+    assert (call["ok"], call["items"], call["input_tokens"], call["output_tokens"]) == (0, 3, 1181, 13)
+    assert limits["five_hour"]["used"] == 0.14
+
+
+def test_backend_that_reports_nothing_is_kept_without_tokens(cfg, monkeypatch, tmp_path):
+    monkeypatch.setitem(scoring.BACKENDS, "claude_cli", lambda prompt, schema, cfg_: {"ok": True})
+    path = tmp_path / "usage.db"
+    scoring.ask("PROMPT", CHECK, cfg, "discover", db_path=str(path), ref="https://acme.example/careers")
+    assert scoring.ask("PROMPT", CHECK, cfg, "check") == {"ok": True}  # no database: nothing kept
+    [call], limits = calls_kept(path)
+    assert (call["task"], call["ref"], call["ok"]) == ("discover", "https://acme.example/careers", 1)
+    assert call["input_tokens"] is None and call["cost_usd"] is None and limits == {}
+
+
+def test_usage_that_cannot_be_kept_never_fails_the_call(cfg, monkeypatch, tmp_path, caplog):
+    monkeypatch.setitem(scoring.BACKENDS, "claude_cli", lambda prompt, schema, cfg_: {"ok": True})
+    with caplog.at_level(logging.WARNING):
+        assert scoring.ask("PROMPT", CHECK, cfg, "check", db_path=str(tmp_path / "no-such-folder" / "x.db")) == {"ok": True}
+    assert "usage was not recorded" in caplog.text
+
+
+def test_scoring_calls_are_kept_by_kind(cfg, monkeypatch, tmp_path):
+    def backend(prompt, schema, cfg_):
+        return {"results": [result(key, 80) for key in ("lever:acme:1", "lever:acme:2", "lever:acme:3") if key in prompt]}
+
+    monkeypatch.setitem(scoring.BACKENDS, "claude_cli", backend)
+    path = tmp_path / "usage.db"
+    scoring.score_jobs([job(1), job(2), job(3)], "R", "P", cfg, recheck_from=55, db_path=str(path))
+    scoring.score_jobs([job(1)], "R", "P", cfg, task="rescore", db_path=str(path))
+    calls, _ = calls_kept(path)
+    assert [(c["task"], c["items"]) for c in calls] == [("score", 3), ("recheck", 1), ("recheck", 1), ("recheck", 1),
+                                                        ("rescore", 1)]

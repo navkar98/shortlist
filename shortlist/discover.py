@@ -27,7 +27,7 @@ from .fetchers import FETCHERS, Job, describe_error
 from .html_boards import parse_board_page
 from .polite import USER_AGENT, Blocked, Polite
 from .render import Renderer, RenderUnavailable
-from .scoring import BACKENDS
+from .scoring import ask as ask_model
 
 log = logging.getLogger(__name__)
 
@@ -349,12 +349,12 @@ def _needs_discovery(row: sqlite3.Row | None, cfg: Config, now: str) -> bool:
     return due and row["empty_runs"] >= cfg.discovery.rediscover_after_empty_runs
 
 
-def make_asker(cfg: Config):
-    """Agent calls go through the same backend interface as scoring, so CLI and API backends both work."""
-    backend = BACKENDS[cfg.scoring.backend]
+def make_asker(cfg: Config, ref: str = ""):
+    """Agent calls go through the same backend interface as scoring, so CLI and API backends both work. `ref`: the
+    careers page the calls are for, kept with what they used."""
     settings = cfg.scoring.model_copy(update={"model": cfg.discovery.model or cfg.scoring.model})
     schema = AgentStep.model_json_schema()
-    return lambda prompt: backend(prompt, schema, settings)
+    return lambda prompt: ask_model(prompt, schema, settings, "discover", db_path=cfg.db_path, ref=ref)
 
 
 def discover_sites(cfg: Config, conn: sqlite3.Connection, now: datetime, *, ask=None,
@@ -367,12 +367,13 @@ def discover_sites(cfg: Config, conn: sqlite3.Connection, now: datetime, *, ask=
     if not due and cfg.career_pages:
         log.info("all %d career pages are discovered and working; nothing to discover", len(cfg.career_pages))
     if due:
-        ask, budget, counts = ask or make_asker(cfg), cfg.discovery.max_agent_calls_per_run, {}
+        budget, counts = cfg.discovery.max_agent_calls_per_run, {}
         with httpx.Client(timeout=30, follow_redirects=True, headers={"User-Agent": USER_AGENT}, transport=transport) \
                 as client, Renderer() as renderer:
             polite = Polite(client)
             for site in due:
-                outcome = discover_site(site, polite, renderer, ask, min(cfg.discovery.max_agent_calls_per_site, budget))
+                outcome = discover_site(site, polite, renderer, ask or make_asker(cfg, site.url),
+                                        min(cfg.discovery.max_agent_calls_per_site, budget))
                 budget -= outcome.agent_calls
                 counts[outcome.status] = counts.get(outcome.status, 0) + 1
                 found = outcome.board or (outcome.recipe and f"recipe {outcome.recipe.url}") or ""

@@ -34,7 +34,8 @@ from .config import Config, Filters, add_career_page, available_packs, load_conf
 from .fetchers import Job
 from .notify import LIMITS, REQUIRED_ENV
 from .prefilter import build_filter, first_match
-from .scoring import BACKENDS, INSTRUCTIONS, KEY_ENV, build_prompt, fingerprint, needs_key
+from .scoring import (BACKENDS, CHECK_PROMPT, CHECK_SCHEMA, INSTRUCTIONS, KEY_ENV, _describe, ask, build_prompt,
+                      fingerprint, needs_key)
 
 log = logging.getLogger(__name__)
 
@@ -120,6 +121,34 @@ def initials(name: str) -> str:
 def band(score: int | None) -> str:
     """The score's color band; the same thresholds as the scoring prompt (85+ apply now, 70-84 strong fit)."""
     return "none" if score is None else "top" if score >= 85 else "good" if score >= 70 else "fair" if score >= 50 else "low"
+
+
+def compact(n: float | None) -> str:
+    """A token count at a glance: 950, 12.3k, 4.56M."""
+    if n is None:
+        return "–"
+    for size, unit in ((1e9, "B"), (1e6, "M"), (1e3, "k")):
+        if n >= size:
+            return f"{n / size:.{2 if n < size * 10 else 1 if n < size * 100 else 0}f}{unit}"
+    return f"{n:.0f}"
+
+
+def usd(amount: float) -> str:
+    return "under $0.001" if 0 < amount < 0.001 else f"${amount:.3f}" if amount < 1 else f"${amount:,.2f}"
+
+
+def took(seconds: float) -> str:
+    """'4 s', '3.5 min', '1.2 h'."""
+    return f"{seconds:.0f} s" if seconds < 90 else f"{seconds / 60:.1f} min" if seconds < 5400 else f"{seconds / 3600:.1f} h"
+
+
+def until(iso: str | None) -> str:
+    """'in 12m', 'in 4h 20m', 'in 3d 5h'; nothing for a time that has passed."""
+    minutes = int((datetime.fromisoformat(iso) - datetime.now(timezone.utc)).total_seconds() // 60) if iso else -1
+    if minutes < 0:
+        return ""
+    days, hours = minutes // 1440, minutes % 1440 // 60
+    return f"in {days}d {hours}h" if days else f"in {hours}h {minutes % 60}m" if hours else f"in {max(minutes, 1)}m"
 
 
 # --- queries -------------------------------------------------------------------------------------------------------
@@ -262,6 +291,83 @@ def overview(conn, min_score: int) -> dict:
             "funnel": funnel, "last_run": runs[0] if runs else None}
 
 
+# --- model usage ---------------------------------------------------------------------------------------------------
+
+TASK_LABELS = {"score": "Scoring new jobs", "recheck": "Re-checking close scores, one job a call",
+               "rescore": "Re-scoring", "discover": "Discovering careers pages", "apply": "Applying",
+               "check": "Connection and limit checks"}
+LIMIT_LABELS = {"five_hour": "Session limit · 5 hours", "seven_day": "Weekly limit · 7 days"}
+# A call's tokens, all kinds together. Calls whose backend reported none count as 0 (see `counted`).
+TOKENS = "(coalesce(input_tokens, 0) + coalesce(output_tokens, 0) + coalesce(cache_read, 0) + coalesce(cache_write, 0))"
+USAGE_PERIODS = [(1, "24 hours"), (7, "7 days"), (30, "30 days"), (0, "All time")]
+EXPECT_FROM_DAYS = 30  # expected tokens are averages over this many days: older calls saw another prompt and resume
+
+
+def usage(conn, days: int) -> dict:
+    """What model calls used over the last `days` days (0: ever), where the limits stood when last reported, the last
+    14 days day by day, and the latest calls. "fresh" is what the model read at full price (input + cache writes)."""
+    now = datetime.now(timezone.utc)
+    since = (now - timedelta(days=days)).isoformat(timespec="seconds") if days else ""
+    by_task = [dict(r) for r in conn.execute(
+        f"SELECT task, count(*) AS calls, sum(NOT ok) AS failed, sum(items) AS items,"
+        f" sum(input_tokens IS NOT NULL) AS counted, sum(coalesce(input_tokens, 0) + coalesce(cache_write, 0)) AS fresh,"
+        f" sum(coalesce(cache_read, 0)) AS cached, sum(coalesce(output_tokens, 0)) AS output, sum({TOKENS}) AS tokens,"
+        f" total(cost_usd) AS cost, sum(seconds) AS seconds FROM model_calls WHERE at >= ? GROUP BY task"
+        f" ORDER BY tokens DESC, calls DESC", (since,))]
+    total = {key: sum(r[key] for r in by_task) for key in ("calls", "failed", "counted", "fresh", "cached", "output",
+                                                           "tokens", "cost", "seconds")}
+    limits = {r["name"]: {**r, "past": bool(r["resets_at"]) and datetime.fromisoformat(r["resets_at"]) <= now}
+              for r in map(dict, conn.execute("SELECT * FROM model_limits ORDER BY seen_at"))}
+    first_day = (now - timedelta(days=13)).date()
+    per_day = {day: (tokens, uncached) for day, tokens, uncached in conn.execute(
+        f"SELECT substr(at, 1, 10), sum({TOKENS}), sum({TOKENS} - coalesce(cache_read, 0)) FROM model_calls"
+        f" WHERE at >= ? GROUP BY 1", (first_day.isoformat(),))}
+    days_shown = [first_day + timedelta(days=i) for i in range(14)]
+    recent = [dict(r) for r in conn.execute(f"SELECT *, {TOKENS} AS tokens FROM model_calls ORDER BY rowid DESC LIMIT 25")]
+    return {"by_task": by_task, "total": total, "recent": recent,
+            "limits": [(name, limits.get(name)) for name in dict.fromkeys([*LIMIT_LABELS, *limits])],
+            "daily": [(d, *per_day.get(d.isoformat(), (0, 0))) for d in days_shown]}
+
+
+def expected_usage(conn) -> dict:
+    """What one unit of each task is expected to use, {tokens, cost, seconds, basis} by task, from what the calls of
+    the last 30 days used on average; a task with no call that reported tokens is left out.
+
+    - "job": one new job in a run: its share of a batch, and of the re-checks alone that follow for close scores.
+    - "rescore": one job scored alone (the re-checks are the same kind of call, when nothing was re-scored yet).
+    - "discover", "apply": one careers page, one job applied to, with every agent call made for it."""
+    since = (datetime.now(timezone.utc) - timedelta(days=EXPECT_FROM_DAYS)).isoformat(timespec="seconds")
+    got = {r["task"]: dict(r) for r in conn.execute(
+        f"SELECT task, count(*) AS calls, sum(items) AS items, count(DISTINCT ref) AS refs, sum({TOKENS}) AS tokens,"
+        f" sum(cost_usd) AS cost, sum(seconds) AS seconds FROM model_calls WHERE ok AND input_tokens IS NOT NULL"
+        f" AND at >= ? GROUP BY task", (since,))}
+
+    def per(tasks: list[str], units: int, basis: str) -> dict:
+        rows = [got[t] for t in tasks if t in got]
+        costs = [r["cost"] for r in rows if r["cost"] is not None]
+        return {"tokens": sum(r["tokens"] for r in rows) / units, "cost": sum(costs) / units if costs else None,
+                "seconds": sum(r["seconds"] for r in rows) / units, "basis": basis}
+
+    def s(n: int) -> str:
+        return "" if n == 1 else "s"
+
+    expected = {}
+    if score := got.get("score"):
+        rechecks = got.get("recheck", {}).get("calls", 0)
+        expected["job"] = per(["score", "recheck"], score["items"],
+                              f"{score['items']:,} job{s(score['items'])} scored in {score['calls']:,} call"
+                              f"{s(score['calls'])}, and {rechecks:,} re-check{s(rechecks)} alone")
+    if alone := got.get("rescore") or got.get("recheck"):
+        expected["rescore"] = per([alone["task"]], alone["calls"], f"{alone['calls']:,} job{s(alone['calls'])} scored alone")
+    for task, unit in [("discover", "careers page"), ("apply", "job")]:
+        if task in got:
+            n, calls = got[task]["refs"], got[task]["calls"]
+            expected[task] = per([task], n, f"{n:,} {unit}{s(n)}, {calls:,} agent call{s(calls)}")
+    if check := got.get("check"):
+        expected["check"] = per(["check"], check["calls"], f"{check['calls']:,} check{s(check['calls'])}")
+    return expected
+
+
 # Words that say nothing about a role on their own; never suggested as title words.
 STOPWORDS = {"a", "an", "and", "at", "for", "in", "of", "on", "or", "the", "to", "with", "i", "ii", "iii", "iv", "v",
              "sr", "jr", "new", "team", "remote", "hybrid", "onsite", "contract", "full", "time", "part", "us", "usa"}
@@ -338,7 +444,7 @@ def create_app(config_path: str | Path, *, allowed_hosts: set[str] | None = LOCA
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     templates = Jinja2Templates(directory=HERE / "templates")
     templates.env.filters.update(fromiso=lambda s: (s or "")[:16].replace("T", " "), ago=ago, hue=hue,
-                                 initials=initials, band=band)
+                                 initials=initials, band=band, compact=compact, until=until, usd=usd, took=took)
     token = token or secrets.token_urlsafe(24)
     activity = Activity(config_path)
 
@@ -495,6 +601,7 @@ def create_app(config_path: str | Path, *, allowed_hosts: set[str] | None = LOCA
         rows = [dict(r) for r in db.queue_rows(conn())]
         waiting = sum(db.queue_waiting(r) for r in rows)  # what "Start" would work through
         return page(request, "queue.html", nav="queue", rows=rows, waiting=waiting, mode=cfg().apply.mode,
+                    expected=expected_usage(conn()).get("apply"),
                     applying=activity.running and activity.label.startswith("apply"))
 
     @app.post("/queue/add")
@@ -593,6 +700,26 @@ def create_app(config_path: str | Path, *, allowed_hosts: set[str] | None = LOCA
     def activity_panel(request: Request):
         return page(request, "_activity.html")
 
+    @app.get("/usage")
+    def usage_page(request: Request, days: int = 7):
+        config, c = cfg(), conn()
+        days = days if days in dict(USAGE_PERIODS) else 7
+        waiting = sum(db.queue_waiting(r) for r in db.queue_rows(c))
+        return page(request, "usage.html", nav="usage", days=days, periods=USAGE_PERIODS, task_labels=TASK_LABELS,
+                    limit_labels=LIMIT_LABELS, scoring=config.scoring, expected=expected_usage(c),
+                    cap=config.scoring.max_jobs_per_run, queue_waiting=waiting, expect_days=EXPECT_FROM_DAYS,
+                    **usage(c, days))
+
+    @app.post("/usage/check")
+    def usage_check():
+        """One small model call: the claude CLI says where the limits stand with every answer, and only then."""
+        config = cfg()
+        try:
+            ask(CHECK_PROMPT, CHECK_SCHEMA, config.scoring, "check", db_path=config.db_path)
+        except Exception as e:
+            raise HTTPException(502, f"The model call failed: {_describe(e)}")
+        return Response(status_code=204, headers={"HX-Refresh": "true"})
+
     def resume_text(config: Config) -> str:
         path = Path(config.resume_path)
         return path.read_text(encoding="utf-8") if path.exists() else ""
@@ -622,7 +749,8 @@ def create_app(config_path: str | Path, *, allowed_hosts: set[str] | None = LOCA
                     rated=len(rated), agree=sum(not e["disagrees"] for e in rated),
                     instructions=instructions, custom_prompt=bool(config.scoring.instructions),
                     full_prompt=build_prompt([example], resume, config.preferences, feedback, instructions),
-                    from_score=from_score, scope="outdated", count=rescore_count(config, from_score, "outdated"))
+                    from_score=from_score, scope="outdated", count=rescore_count(config, from_score, "outdated"),
+                    expected=expected_usage(c).get("rescore"))
 
     @app.post("/settings/prompt")
     def save_prompt(instructions: str = Form(""), restore: str = Form("")):
@@ -640,7 +768,7 @@ def create_app(config_path: str | Path, *, allowed_hosts: set[str] | None = LOCA
     @app.get("/rescore/count")
     def rescore_estimate(request: Request, from_score: int = 0, scope: str = "outdated"):
         return page(request, "_rescore_count.html", count=rescore_count(cfg(), from_score, scope),
-                    from_score=from_score, scope=scope)
+                    from_score=from_score, scope=scope, expected=expected_usage(conn()).get("rescore"))
 
     @app.post("/rescore")
     def start_rescore(from_score: int = Form(...), scope: str = Form("outdated")):

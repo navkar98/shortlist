@@ -536,6 +536,11 @@ python -m shortlist web       # opens http://127.0.0.1:8765
   careers page (discovered right away) or rediscover one. Every job board's health, with a filter box.
 - **Runs:** buttons for discovery, a dry run, or a real run, with a live log; a chart of new and scored jobs per run;
   and the history.
+- **Usage:** the tokens every model call used (scoring, discovery, applying), by task and per day, the latest
+  calls, and what a task is expected to use (a new job in a run, a re-score, an application), worked out from the
+  last 30 days. With the `claude_cli` backend it also shows how much of your subscription's 5-hour session limit
+  and weekly limit is used and when each starts over, as of the last call; "Check limits now" makes one small call
+  to ask again. The other backends are counted by calls and time: their token counts aren't read yet.
 - **Settings:** minimum score, preferences, filters (edited as tags), scoring backend and model, how often the
   scores agree with your ratings, the scoring prompt (with the whole prompt for one job), re-scoring, notification
   channels (and whether their secrets are set; values are never shown), packs, schedule, and your resume. Saving
